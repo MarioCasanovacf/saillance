@@ -574,7 +574,7 @@ class SkillRenameIsolationTests(unittest.TestCase):
 
     def test_readme_documents_the_rename_runbook(self):
         readme = normalized(ROOT / "README.md")
-        self.assertIn("placeholder", readme)
+        self.assertIn("rename", readme.casefold())
         for touchpoint in ("skill/", "frontmatter", "H1", "README"):
             with self.subTest(touchpoint=touchpoint):
                 self.assertIn(touchpoint, readme)

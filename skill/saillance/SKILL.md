@@ -1,9 +1,9 @@
 ---
-name: parallaxe
+name: saillance
 description: Choose, design, implement, or review data-visualization encodings so a chart reveals the structure of the data instead of merely looking finished. Use when an analysis, argument, metric comparison, distribution, relationship, time series, or dataset must become visual evidence; when a hypothesis needs views that could refute it; when an existing chart may be the wrong chart despite clean styling; or when interaction, animation, or render-tier choices need justification. Produces two or three structurally distinct rendered alternatives by default. Sister skill of Justesse; on conflict over the visual surface, Justesse prevails. Apply Mario Casanova's personal system only when the exact personal:mario flag is explicit; without it, remain brand-neutral.
 ---
 
-# Parallaxe
+# Saillance
 
 Turn an analysis into visual evidence. Judge a chart by the correspondence between its encoding and
 the structure of the data, not by its surface. Parallax is the method: two or three views of the
