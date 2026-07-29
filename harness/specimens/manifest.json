@@ -9,7 +9,6 @@
       "expectation": "pass",
       "decision_question": "Is a per-account average a decision-grade number for these accounts?",
       "source_tables": ["accounts_snapshot", "support_minutes"],
-      "phenomena_in_scope": ["dispersion_hidden_by_mean", "high_leverage_outlier"],
       "alternatives": ["a1", "a2", "a3"],
       "familiar_form_shipped": "a3, with its discard record",
       "findings": {
@@ -22,7 +21,6 @@
       "expectation": "fail",
       "decision_question": "Is revenue per customer improving?",
       "source_tables": ["weekly_by_segment"],
-      "phenomena_in_scope": ["sign_reversal_across_segments"],
       "alternatives": ["b1", "b2"],
       "declared_failure": {
         "gate": "minimal-channel activation",

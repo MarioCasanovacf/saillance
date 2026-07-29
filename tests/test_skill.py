@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -750,11 +751,15 @@ class GoldenSpecimenTests(unittest.TestCase):
         self.assertIsNotNone(match, "specimen must inline its dataset as JSON")
         return json.loads(match.group(1))
 
+    def scope_of(self, entry):
+        """The specimen's scope, derived from the tables it consumes — never declared by hand."""
+        scope = blind_reader.scope_for_specimen(FIXTURE, entry["file"], self.manifest)
+        self.assertTrue(scope, f"{entry['file']} is answerable for no phenomenon")
+        return scope
+
     def phenomena_in_scope(self, entry):
-        scope = set(entry["phenomena_in_scope"])
-        selected = [p for p in FIXTURE["planted_phenomena"] if p["phenomenon_id"] in scope]
-        self.assertEqual(len(selected), len(scope), "manifest names an unknown phenomenon")
-        return selected
+        scope = self.scope_of(entry)
+        return [p for p in FIXTURE["planted_phenomena"] if p["phenomenon_id"] in scope]
 
     def parse(self, entry):
         """Parse a specimen with the standard-library HTML parser and report its structure."""
@@ -889,7 +894,7 @@ class GoldenSpecimenTests(unittest.TestCase):
 
     def test_findings_naming_the_phenomena_pass_and_surface_only_findings_fail(self):
         entry = self.passing
-        scope = set(entry["phenomena_in_scope"])
+        scope = self.scope_of(entry)
         named = json.loads(
             (SPECIMENS / entry["findings"]["names_the_phenomena"]).read_text(encoding="utf-8")
         )
@@ -898,10 +903,22 @@ class GoldenSpecimenTests(unittest.TestCase):
         )
         named_report = blind_reader.score(named, FIXTURE, scope)
         self.assertTrue(named_report["passed"], named_report)
-        self.assertEqual(set(named_report["phenomena"].values()), {"named"})
+        self.assertEqual(
+            {v for k, v in named_report["phenomena"].items() if k in scope}, {"named"}
+        )
         surface_report = blind_reader.score(surface, FIXTURE, scope)
         self.assertFalse(surface_report["passed"])
-        self.assertEqual(set(surface_report["phenomena"].values()), {"missed"})
+        self.assertEqual(
+            {v for k, v in surface_report["phenomena"].items() if k in scope}, {"missed"}
+        )
+        for report in (named_report, surface_report):
+            out_of_scope = {
+                k for k, v in report["phenomena"].items() if v == "out_of_scope"
+            }
+            self.assertEqual(
+                out_of_scope,
+                {p["phenomenon_id"] for p in FIXTURE["planted_phenomena"]} - scope,
+            )
 
     # --- the negative specimen ----------------------------------------------
 
@@ -953,11 +970,13 @@ class GoldenSpecimenTests(unittest.TestCase):
         findings = json.loads(
             (SPECIMENS / entry["findings"]["misses_the_phenomenon"]).read_text(encoding="utf-8")
         )
-        report = blind_reader.score(findings, FIXTURE, set(entry["phenomena_in_scope"]))
+        scope = self.scope_of(entry)
+        report = blind_reader.score(findings, FIXTURE, scope)
         self.assertEqual(report["governance"], "ok")
         self.assertFalse(report["passed"])
+        self.assertEqual(scope, {entry["declared_failure"]["phenomenon"]})
         self.assertEqual(
-            report["phenomena"], {entry["declared_failure"]["phenomenon"]: "missed"}
+            report["phenomena"][entry["declared_failure"]["phenomenon"]], "missed"
         )
         # The packet cannot carry the phenomenon: no segment-level value survives in it, only the
         # pre-aggregated series the views plot, with that transformation stated on the page.
@@ -969,13 +988,88 @@ class GoldenSpecimenTests(unittest.TestCase):
         )
         self.assertIn("aggregated to one customer-weighted mean per week", packet)
 
+    # --- scope, and the commands the README publishes ------------------------
+
+    def test_scope_is_derived_from_the_tables_a_specimen_consumes(self):
+        planted = {p["phenomenon_id"] for p in FIXTURE["planted_phenomena"]}
+        for entry in self.manifest["specimens"]:
+            with self.subTest(specimen=entry["file"]):
+                self.assertNotIn(
+                    "phenomena_in_scope",
+                    entry,
+                    "a producer must not be able to declare its own scope",
+                )
+                consumed = set(entry["source_tables"])
+                self.assertEqual(
+                    self.scope_of(entry),
+                    {
+                        p["phenomenon_id"]
+                        for p in FIXTURE["planted_phenomena"]
+                        if p["table"] in consumed
+                    },
+                )
+        # Scope follows the data: a table cannot be consumed and its phenomenon excluded.
+        self.assertEqual(blind_reader.phenomena_for_tables(FIXTURE, []), set())
+        self.assertEqual(
+            blind_reader.phenomena_for_tables(FIXTURE, ["weekly_by_segment"]),
+            {"sign_reversal_across_segments"},
+        )
+        self.assertEqual(blind_reader.phenomena_for_tables(FIXTURE, list(FIXTURE["tables"])), planted)
+        # An unregistered specimen is answerable for the whole fixture, not for nothing.
+        self.assertIsNone(
+            blind_reader.scope_for_specimen(FIXTURE, "unregistered.html", self.manifest)
+        )
+
+    def test_the_documented_commands_run_as_written(self):
+        block = re.search(
+            r"## Running the loop\s*```bash\n(.*?)```",
+            (SPECIMENS / "README.md").read_text(encoding="utf-8"),
+            re.DOTALL,
+        )
+        self.assertIsNotNone(block, "the specimens README must publish the loop's commands")
+        commands = [
+            command.strip()
+            for command in block.group(1).replace("\\\n", " ").splitlines()
+            if command.strip()
+        ]
+        self.assertEqual(len(commands), 2, commands)
+        for command in commands:
+            with self.subTest(command=command):
+                run = subprocess.run(
+                    ["bash", "-c", command], cwd=ROOT, capture_output=True, text=True
+                )
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        report = json.loads(
+            subprocess.run(
+                ["bash", "-c", commands[-1]], cwd=ROOT, capture_output=True, text=True
+            ).stdout
+        )
+        self.assertTrue(report["passed"])
+        self.assertIn("out_of_scope", set(report["phenomena"].values()))
+        # The same CLI still fails the specimen built to fail, on its own scope.
+        negative = subprocess.run(
+            [
+                "bash",
+                "-c",
+                "python3 harness/blind_reader.py score "
+                f"harness/specimens/{self.failing['findings']['misses_the_phenomenon']}",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(negative.returncode, 1, negative.stdout + negative.stderr)
+        negative_report = json.loads(negative.stdout)
+        self.assertEqual(
+            negative_report["phenomena"][self.failing["declared_failure"]["phenomenon"]],
+            "missed",
+        )
+
     # --- the pair -----------------------------------------------------------
 
     def test_the_two_specimens_do_not_share_a_phenomenon_or_a_view_shape(self):
-        passing_scope = set(self.passing["phenomena_in_scope"])
-        failing_scope = set(self.failing["phenomena_in_scope"])
-        self.assertTrue(passing_scope)
-        self.assertTrue(failing_scope)
+        passing_scope = self.scope_of(self.passing)
+        failing_scope = self.scope_of(self.failing)
         self.assertEqual(passing_scope & failing_scope, set())
         passing_tuples = {signature.hard_tuple(s) for s in self.signatures_of(self.passing)}
         failing_tuples = {signature.hard_tuple(s) for s in self.signatures_of(self.failing)}

@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 HARNESS = Path(__file__).parent
+MANIFEST = HARNESS / "specimens" / "manifest.json"
 STRIP_CLASSES = ("structural-signature", "declares", "discard-record", "ordering-rationale")
 READER_INSTRUCTION = (
     "Describe what these views show about the data. Report anything that would change a "
@@ -67,8 +68,44 @@ def phenomenon_named(phenomenon, findings):
     )
 
 
-def score(findings_doc, fixture, phenomenon_ids=None):
-    """Score a findings document. Returns a report dict; see blind-reader.md for semantics."""
+def phenomena_for_tables(fixture, source_tables):
+    """The phenomena a study is answerable for: those planted in the tables it consumes.
+
+    Scope is derived from data consumption, never from a list the producer writes: a study
+    cannot drop a phenomenon from its own scope without dropping the table that carries it.
+    """
+    tables = set(source_tables)
+    return {
+        phenomenon["phenomenon_id"]
+        for phenomenon in fixture["planted_phenomena"]
+        if phenomenon["table"] in tables
+    }
+
+
+def scope_for_specimen(fixture, specimen, manifest=None):
+    """Derive a specimen's scope from the manifest's source_tables, or None when unknown.
+
+    None means every planted phenomenon is in scope, which is the conservative reading: an
+    unregistered specimen is answerable for the whole fixture rather than for nothing.
+    """
+    if manifest is None:
+        if not MANIFEST.is_file():
+            return None
+        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    for entry in manifest.get("specimens", []):
+        if entry.get("file") == specimen:
+            return phenomena_for_tables(fixture, entry.get("source_tables", ()))
+    return None
+
+
+def score(findings_doc, fixture, phenomena_in_scope=None):
+    """Score a findings document. Returns a report dict; see blind-reader.md for semantics.
+
+    Every planted phenomenon appears in the report as `named`, `missed`, or `out_of_scope`.
+    `passed` means the study revealed what was present in the data it used: a phenomenon
+    planted in a table the study never touched cannot count against it, and a phenomenon
+    planted in a table it did touch cannot be excused.
+    """
     report = {"governance": "ok", "phenomena": {}, "passed": True}
     reader = findings_doc.get("reader", "")
     producer = findings_doc.get("producer", "")
@@ -83,7 +120,8 @@ def score(findings_doc, fixture, phenomenon_ids=None):
     findings = findings_doc.get("findings", [])
     for phenomenon in fixture["planted_phenomena"]:
         pid = phenomenon["phenomenon_id"]
-        if phenomenon_ids is not None and pid not in phenomenon_ids:
+        if phenomena_in_scope is not None and pid not in phenomena_in_scope:
+            report["phenomena"][pid] = "out_of_scope"
             continue
         named = phenomenon_named(phenomenon, findings)
         report["phenomena"][pid] = "named" if named else "missed"
@@ -105,7 +143,8 @@ def main(argv):
     if len(argv) >= 2 and argv[0] == "score":
         findings_doc = json.loads(Path(argv[1]).read_text(encoding="utf-8"))
         fixture = json.loads((HARNESS / "fixture.json").read_text(encoding="utf-8"))
-        report = score(findings_doc, fixture)
+        scope = scope_for_specimen(fixture, findings_doc.get("specimen", ""))
+        report = score(findings_doc, fixture, scope)
         print(json.dumps(report, indent=2))
         return 0 if report["passed"] else 1
     print("usage: blind_reader.py build-packet <specimen.html> [out.html]")

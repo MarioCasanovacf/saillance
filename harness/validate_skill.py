@@ -291,8 +291,13 @@ def specimen_signatures(entry):
     return [json.loads(block) for block in SIGNATURE_BLOCK.findall(text)]
 
 
+def specimen_scope(entry):
+    """Derived from the tables the specimen consumes, never from a declared list."""
+    return blind_reader.scope_for_specimen(FIXTURE, entry["file"], manifest)
+
+
 def scoped_phenomena(entry):
-    wanted = set(entry["phenomena_in_scope"])
+    wanted = specimen_scope(entry)
     return [p for p in FIXTURE["planted_phenomena"] if p["phenomenon_id"] in wanted]
 
 
@@ -323,7 +328,12 @@ check("negative specimen: not failing on cosmetic collapse", all(
     for i in range(len(failing_signatures))
     for j in range(i + 1, len(failing_signatures))
 ))
-check("specimens: the pair works on different phenomena", not (set(entries["pass"]["phenomena_in_scope"]) & set(failing_entry["phenomena_in_scope"])))
+check("specimens: the pair works on different phenomena", not (specimen_scope(entries["pass"]) & specimen_scope(failing_entry)))
+check("specimens: scope is derived from consumed tables, not declared", all("phenomena_in_scope" not in e for e in entries.values()))
+check("specimens: scope derivation matches the planted tables", all(
+    specimen_scope(e) == {p["phenomenon_id"] for p in FIXTURE["planted_phenomena"] if p["table"] in set(e["source_tables"])}
+    for e in entries.values()
+))
 
 for entry, findings_key, expected_pass in (
     (entries["pass"], "names_the_phenomena", True),
@@ -331,8 +341,11 @@ for entry, findings_key, expected_pass in (
     (failing_entry, "misses_the_phenomenon", False),
 ):
     document = json.loads((SPECIMENS / entry["findings"][findings_key]).read_text(encoding="utf-8"))
-    report = blind_reader.score(document, FIXTURE, set(entry["phenomena_in_scope"]))
+    scope = specimen_scope(entry)
+    report = blind_reader.score(document, FIXTURE, scope)
     check(f"specimen findings '{findings_key}' score as expected", report["passed"] is expected_pass and report["governance"] == "ok")
+    check(f"specimen findings '{findings_key}' report every phenomenon", set(report["phenomena"]) == {p["phenomenon_id"] for p in FIXTURE["planted_phenomena"]})
+    check(f"specimen findings '{findings_key}' mark what the data never carried", {k for k, v in report["phenomena"].items() if v == "out_of_scope"} == {p["phenomenon_id"] for p in FIXTURE["planted_phenomena"]} - scope)
 
 failed = [name for name, ok in checks if not ok]
 if failed:

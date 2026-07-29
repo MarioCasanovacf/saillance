@@ -94,10 +94,13 @@ Consequences, stated openly:
   nothing else. No rule is promoted on lexical agreement alone: promotion requires the blind
   rubric, and a candidate that gains only on the screen has produced no evidence.
 
-`blind_reader.py score` applies the screen mechanically and reports, per phenomenon, named or
-missed, plus the governance verdict. It exits nonzero when any phenomenon in scope goes unnamed
-or the producer≠reader rule is violated, so the screen can gate a calibration round — gate, not
-decide it.
+`blind_reader.py score` applies the screen mechanically and reports, per phenomenon, `named`,
+`missed`, or `out_of_scope`, plus the governance verdict. Scope is derived from the tables the
+specimen consumes, never from a list the producer writes: a phenomenon planted in a table the study
+never touched is `out_of_scope` and cannot count against it, and one planted in a table it did touch
+cannot be excused. Passing therefore means the study revealed what was present in the data it used.
+It exits nonzero when any phenomenon in scope goes unnamed or the producer≠reader rule is violated,
+so the screen can gate a calibration round — gate, not decide it.
 
 ## Execution contexts
 
