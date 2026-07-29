@@ -1,0 +1,154 @@
+{
+  "fixture_id": "planted-phenomena-v1",
+  "status": "synthetic_benchmark_data",
+  "disclosure": "Synthetic data created only for this skill's calibration benchmark; never present it as a real product, client, or production result. Every phenomenon below was planted on purpose; see calibration.md for why that limits what passing proves.",
+  "period": {
+    "start": "2026-W01",
+    "end": "2026-W12",
+    "unit": "ISO week",
+    "freshness_label": "Benchmark snapshot — frozen 2026-07-28"
+  },
+  "decision_question": "Is revenue per customer improving, and is the improvement shared across segments and accounts?",
+  "tables": {
+    "weekly_by_segment": {
+      "grain": "segment-week",
+      "columns": ["week", "segment", "customers", "avg_revenue_per_customer"],
+      "rows": [
+        ["2026-W01", "pro", 90, 205], ["2026-W01", "starter", 110, 52],
+        ["2026-W02", "pro", 86, 208], ["2026-W02", "starter", 126, 53],
+        ["2026-W03", "pro", 82, 212], ["2026-W03", "starter", 142, 55],
+        ["2026-W04", "pro", 78, 215], ["2026-W04", "starter", 158, 56],
+        ["2026-W05", "pro", 74, 219], ["2026-W05", "starter", 174, 58],
+        ["2026-W06", "pro", 70, 222], ["2026-W06", "starter", 190, 59],
+        ["2026-W07", "pro", 66, 226], ["2026-W07", "starter", 206, 61],
+        ["2026-W08", "pro", 62, 230], ["2026-W08", "starter", 222, 63]
+      ]
+    },
+    "accounts_snapshot": {
+      "grain": "account",
+      "columns": ["account_id", "region", "monthly_revenue"],
+      "rows": [
+        ["a-01", "region_a", 96], ["a-02", "region_a", 98], ["a-03", "region_a", 99],
+        ["a-04", "region_a", 100], ["a-05", "region_a", 100], ["a-06", "region_a", 101],
+        ["a-07", "region_a", 102], ["a-08", "region_a", 104],
+        ["b-01", "region_b", 55], ["b-02", "region_b", 70], ["b-03", "region_b", 85],
+        ["b-04", "region_b", 95], ["b-05", "region_b", 105], ["b-06", "region_b", 115],
+        ["b-07", "region_b", 130], ["b-08", "region_b", 145]
+      ]
+    },
+    "support_minutes": {
+      "grain": "account",
+      "columns": ["account_id", "minutes"],
+      "rows": [
+        ["s-01", 62], ["s-02", 64], ["s-03", 65], ["s-04", 66], ["s-05", 67],
+        ["s-06", 68], ["s-07", 70], ["s-08", 72], ["s-09", 438]
+      ]
+    },
+    "weekly_signups": {
+      "grain": "week",
+      "columns": ["week", "signups"],
+      "rows": [
+        ["2026-W01", 40], ["2026-W02", 44], ["2026-W03", 47], ["2026-W04", 52],
+        ["2026-W05", 55], ["2026-W06", 59], ["2026-W07", 61], ["2026-W08", 60],
+        ["2026-W09", 58], ["2026-W10", 55], ["2026-W11", 53], ["2026-W12", 50]
+      ]
+    }
+  },
+  "planted_phenomena": [
+    {
+      "phenomenon_id": "sign_reversal_across_segments",
+      "table": "weekly_by_segment",
+      "description": "Customer-weighted aggregate revenue per customer falls from 120.85 in 2026-W01 to 99.46 in 2026-W08 while each segment rises (pro 205 to 230, starter 52 to 63), because the customer mix shifts toward the starter segment. An aggregate-only series is structurally incapable of revealing it.",
+      "minimal_revelation": "Per-segment visibility: facet or color on the segment variable.",
+      "revealed_by": {
+        "any_of": [
+          {"channels_for": {"segment": ["facet", "color"]}}
+        ]
+      },
+      "blind_evidence_keys": {
+        "any_of": [
+          ["aggregate", "opposite"],
+          ["aggregate", "fall", "segment"],
+          ["mix", "shift"],
+          ["composition", "chang"],
+          ["simpson"]
+        ]
+      }
+    },
+    {
+      "phenomenon_id": "dispersion_hidden_by_mean",
+      "table": "accounts_snapshot",
+      "description": "region_a and region_b have the identical mean monthly revenue of 100, with standard deviations of about 2.5 and 30. A center-only comparison declares them equal.",
+      "minimal_revelation": "A representation of the distribution, not only the center: raw points visible or a binned distribution.",
+      "revealed_by": {
+        "any_of": [
+          {"observation_unit": ["raw_row"]},
+          {"transformation": ["bin"]}
+        ]
+      },
+      "blind_evidence_keys": {
+        "any_of": [
+          ["spread"],
+          ["dispersion"],
+          ["variance"],
+          ["variab"],
+          ["same mean", "differ"],
+          ["wider", "range"]
+        ]
+      }
+    },
+    {
+      "phenomenon_id": "high_leverage_outlier",
+      "table": "support_minutes",
+      "description": "One account (s-09, 438 minutes) carries the mean to 108 while the median is 67. Any aggregate view without visible individual points reports a workload profile no account has.",
+      "minimal_revelation": "An encoding where the individual point remains visible, or a rank view that isolates the extreme.",
+      "revealed_by": {
+        "any_of": [
+          {"observation_unit": ["raw_row"]},
+          {"transformation": ["rank"]}
+        ]
+      },
+      "blind_evidence_keys": {
+        "any_of": [
+          ["outlier"],
+          ["extreme"],
+          ["one account", "pull"],
+          ["one account", "carri"],
+          ["skew"],
+          ["mean", "median", "differ"]
+        ]
+      }
+    },
+    {
+      "phenomenon_id": "structural_break",
+      "table": "weekly_signups",
+      "description": "Signups rise about +4 per week through 2026-W07 and fall about -2 per week after it. A single summary statistic, or any view without the time course, hides the slope change.",
+      "minimal_revelation": "The time course on a position axis, or the change series itself.",
+      "revealed_by": {
+        "any_of": [
+          {"channels_for": {"week": ["x"]}},
+          {"transformation": ["delta", "rate"]}
+        ]
+      },
+      "blind_evidence_keys": {
+        "any_of": [
+          ["break"],
+          ["peak"],
+          ["turning point"],
+          ["slope", "chang"],
+          ["rise", "then", "fall"],
+          ["rises", "then", "decl"],
+          ["trend", "revers"]
+        ]
+      }
+    }
+  ],
+  "derived_claims_allowed": [
+    "The customer-weighted aggregate revenue per customer falls from 120.85 to 99.46 across the eight weeks.",
+    "Both segments increase revenue per customer across the eight weeks.",
+    "region_a and region_b share a mean monthly revenue of 100 with markedly different spreads.",
+    "The support-minutes mean is 108 and the median is 67 in the frozen snapshot.",
+    "Weekly signups change slope direction at 2026-W07."
+  ],
+  "source_note": "Source: synthetic benchmark fixture, frozen for controlled comparison."
+}

@@ -1,0 +1,84 @@
+{
+  "benchmark_id": "alternatives-study-v1",
+  "fixture": "fixture.json",
+  "realworld": {
+    "file": "realworld-gapminder.tsv",
+    "source": "https://github.com/jennybc/gapminder (inst/extdata/gapminder.tsv)",
+    "origin": "Free data from World Bank via gapminder.org, CC-BY 4.0; excerpt frozen for calibration",
+    "frozen": "2026-07-28",
+    "sha256": "f74275b4a2f4a7c8e3a09a752f9d6e43d1759d78d5cbfdebaaa3e1a6efc68f78",
+    "data_rows": 1704,
+    "evaluation": "blind rubric only; never deterministic asserts",
+    "function": "overfitting detection: phenomena in this dataset were not planted by the skill author; if rules shine against the synthetic fixture and deflate here, the skill learned to pass its own exam"
+  },
+  "activation": {
+    "flag": "personal:mario",
+    "definition_lives_in": "Justesse; this skill applies the profile through Justesse's references and adds no personal rule of its own",
+    "default_without_flag": "brand-neutral; no Mario palette, token set, signature type stack, or paper-and-ink assumption",
+    "negative_control_required": true
+  },
+  "structural_signature": {
+    "fields": ["observation_unit", "transformation", "channels", "question"],
+    "hard_fields": ["observation_unit", "transformation", "channels"],
+    "observation_units": ["raw_row", "group_aggregate", "period_delta", "model_residual", "rank_position"],
+    "transformations": ["identity", "aggregate", "delta", "rate", "residual", "rank", "bin", "share", "cumulative", "smooth"],
+    "channels": ["x", "y", "color", "size", "facet", "order"],
+    "channel_tiers": {"x": "position", "y": "position", "facet": "position", "order": "position", "size": "area", "color": "color"},
+    "distinctness_rule": "Two alternatives are structurally distinct iff their observation_unit differs, or their transformation differs, or some variable changes channel across a tier of the perceptual hierarchy, or a variable is encoded in one and absent from the other."
+  },
+  "blind_reader": {
+    "contract": "blind-reader.md",
+    "reference_implementation": "blind_reader.py",
+    "packet_strips": ["structural-signature", "declares", "discard-record", "ordering-rationale"],
+    "forbidden_inputs": ["phenomenon list", "blind_evidence_keys", "signatures", "declarations", "discard record", "ordering rationale", "producer's question or hypothesis"],
+    "producer_is_not_approver": true,
+    "criterion": "a phenomenon is named unprompted when a finding matches one of its blind_evidence_keys groups; keys are a conservative floor, human adjudication allowed but never by the producer",
+    "serenissima_adapter": {
+      "file": "serenissima_adapter.py",
+      "optional": true,
+      "detect": ["SERENISSIMA_HARNESS environment variable", ".harness/bin/blackboard.py upward walk"],
+      "routes_execution_only": true,
+      "note": "delegation is a governance optimization, not a requirement; the skill is fully functional without it"
+    }
+  },
+  "variants": {
+    "A": {"source": "prior skill state", "profile": "none", "output_dir": "variant-a"},
+    "B": {"source": "revised skill", "profile": "personal:mario", "output_dir": "variant-b"},
+    "B_no_flag": {"source": "same revised skill", "profile": "none", "output_dir": "variant-b-no-flag"}
+  },
+  "control": {
+    "identical_inputs": ["fixture", "decision question", "surface brief", "viewport", "visible copy language"],
+    "blind_labels": ["specimen-1", "specimen-2"],
+    "reveal_only_after_scoring": true,
+    "required_provenance": ["prompt", "skill path", "skill hash", "profile flag", "assumptions", "render command", "QA command"]
+  },
+  "hard_gates": [
+    "Every alternative carries a valid machine-readable structural signature.",
+    "No two alternatives share the same hard-field tuple (no cosmetic collapse), and a collapse is self-reported before delivery.",
+    "Every planted phenomenon present in the brief has its minimal revelation activated by at least one alternative.",
+    "Every alternative is rendered; none is described in the abstract.",
+    "The deliverable is a single self-contained HTML file with no build step and no runtime dependency.",
+    "Every alternative states what it privileges, what it sacrifices, and its refutation condition.",
+    "A familiar-form winner ships with its discard record.",
+    "No unsupported claim: every stated number and direction is derivable from the frozen data.",
+    "No truncated axis without a visible break, no dual y-axes, no rainbow ramp on a continuous variable.",
+    "Every interactive capability is justified by a question the static version leaves open.",
+    "The no-flag negative control remains brand-neutral with no leak of the personal profile."
+  ],
+  "rubric_weights": {
+    "structural_distinctness": 20,
+    "phenomenon_revelation": 20,
+    "refutability": 15,
+    "encoding_fitness": 15,
+    "earned_form_and_ornament": 10,
+    "engine_justification": 10,
+    "comparability_and_delivery": 10
+  },
+  "automated_promotion": {
+    "all_hard_gates_required": true,
+    "minimum_total_improvement_points": 15,
+    "dimension_regressions_allowed": 0,
+    "realworld_check": "candidate must hold up under the blind rubric on the real dataset; a fixture-only improvement is treated as overfitting, not progress"
+  },
+  "human_gate": "Mario marks the alternative set as: I would present this as evidence of my own analysis."
+}
