@@ -1,12 +1,5 @@
 # Saillance
 
-> **Name status: settled.** The name remains isolated by design and by test: it appears only in
-> the skill directory name (`skill/saillance/`), the SKILL.md frontmatter `name:` and H1, and this
-> README. A test fails if it leaks anywhere else. Should it ever change again, the runbook is one
-> minute: rename the `skill/<name>/` directory, edit the frontmatter `name:` and the H1 in
-> SKILL.md, and update this README. Nothing else — no test, assert, contract id, CSS class, or
-> cross-reference carries the name.
-
 A model-, runtime-, and vendor-independent data-visualization skill, sister of
 [Justesse](https://github.com/MarioCasanovacf/justesse). Justesse judges the visual surface;
 Saillance judges the correspondence between an encoding and the structure of the data — the thing
