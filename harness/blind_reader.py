@@ -45,7 +45,15 @@ def build_packet(html_text):
 
 
 def statement_matches(statement, key_group):
-    """Every term in the group must appear in the statement, case-insensitive substring."""
+    """Every term in the group must appear in the statement, case-insensitive substring.
+
+    This is a screen, not a verification of legibility: substring conjunction is keyword
+    bingo and fails in both directions — a correct finding phrased in other vocabulary is
+    scored missed, and a parroted one is scored named. It is kept because a deterministic
+    standard-library floor discards noise and surface-only readings at no cost. The judgment
+    belongs to the blind rubric and to an adjudicator who is not the producer; see
+    blind-reader.md, and never promote a rule on lexical agreement alone.
+    """
     lowered = statement.casefold()
     return all(term.casefold() in lowered for term in key_group)
 

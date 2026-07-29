@@ -267,6 +267,73 @@ check("adapter routes execution only", "routes execution" in adapter_doc and "se
 check("adapter is optional by contract", CONTRACT["blind_reader"]["serenissima_adapter"]["optional"] is True)
 check("contract governance flag", CONTRACT["blind_reader"]["producer_is_not_approver"] is True)
 
+# --- Lexical scoring presented as a screen, never as verification -----------
+for label, document in (
+    ("blind-reader contract", contract_flat),
+    ("calibration reference", texts["calibration.md"]),
+):
+    check(f"{label}: screen not verification", "screen, not a verification of legibility" in document)
+    check(f"{label}: lexical limits stated", "lexical" in document.casefold())
+check("blind contract: screen is wrong in both directions", "False negative" in contract_flat and "False positive" in contract_flat)
+check("blind contract: no self-exam optimization", "learning to pass your own exam" in contract_flat)
+check("calibration: no promotion on lexical agreement", "No promotion ever rests on lexical agreement alone" in texts["calibration.md"])
+check("scorer docstring is honest", "screen, not a verification of legibility" in (blind_reader.statement_matches.__doc__ or ""))
+
+# --- Golden specimens: real output, gates that actually close ---------------
+SPECIMENS = HARNESS / "specimens"
+manifest = json.loads((SPECIMENS / "manifest.json").read_text(encoding="utf-8"))
+entries = {entry["expectation"]: entry for entry in manifest["specimens"]}
+SIGNATURE_BLOCK = re.compile(r"class=\"structural-signature\">\s*(\{.*?\})\s*</script>", re.DOTALL)
+
+
+def specimen_signatures(entry):
+    text = (SPECIMENS / entry["file"]).read_text(encoding="utf-8")
+    return [json.loads(block) for block in SIGNATURE_BLOCK.findall(text)]
+
+
+def scoped_phenomena(entry):
+    wanted = set(entry["phenomena_in_scope"])
+    return [p for p in FIXTURE["planted_phenomena"] if p["phenomenon_id"] in wanted]
+
+
+check("specimens: manifest lists a passing and a failing case", set(entries) == {"pass", "fail"})
+check("specimens: files exist", all((SPECIMENS / e["file"]).is_file() for e in entries.values()))
+check("specimens: declared as calibration cases, not forms to imitate", "calibration cases, not shapes to imitate" in json.dumps(manifest))
+check("specimens: findings are declared fixtures, not verdicts", "not produced by an independent reader" in manifest["findings_are_fixtures"])
+
+passing_signatures = specimen_signatures(entries["pass"])
+check("passing specimen: every signature valid", all(signature.validate_signature(s) == [] for s in passing_signatures))
+check("passing specimen: set clears its scoped gates", signature.validate_set(passing_signatures, scoped_phenomena(entries["pass"])) == [])
+passing_text = (SPECIMENS / entries["pass"]["file"]).read_text(encoding="utf-8")
+check("passing specimen: renders in the browser without a build step", "createElementNS" in passing_text and "<svg" in passing_text)
+check("passing specimen: no external resource", " src=" not in passing_text and "<link" not in passing_text and "@import" not in passing_text)
+passing_packet = blind_reader.build_packet(passing_text)
+check("passing specimen: packet keeps the figures", passing_packet.count("<svg") == passing_text.count("<svg"))
+check("passing specimen: packet loses the apparatus", "Privileges" not in passing_packet and "observation_unit" not in passing_packet)
+
+failing_entry = entries["fail"]
+failing_signatures = specimen_signatures(failing_entry)
+failing_failures = signature.validate_set(failing_signatures, scoped_phenomena(failing_entry))
+declared_phenomenon = failing_entry["declared_failure"]["phenomenon"]
+check("negative specimen: fails exactly once", len(failing_failures) == 1)
+check("negative specimen: fails for its declared reason", any(f"phenomenon not revealed: {declared_phenomenon}" in f for f in failing_failures))
+check("negative specimen: not failing on an invalid signature", all(signature.validate_signature(s) == [] for s in failing_signatures))
+check("negative specimen: not failing on cosmetic collapse", all(
+    signature.structurally_distinct(failing_signatures[i], failing_signatures[j])
+    for i in range(len(failing_signatures))
+    for j in range(i + 1, len(failing_signatures))
+))
+check("specimens: the pair works on different phenomena", not (set(entries["pass"]["phenomena_in_scope"]) & set(failing_entry["phenomena_in_scope"])))
+
+for entry, findings_key, expected_pass in (
+    (entries["pass"], "names_the_phenomena", True),
+    (entries["pass"], "surface_only", False),
+    (failing_entry, "misses_the_phenomenon", False),
+):
+    document = json.loads((SPECIMENS / entry["findings"][findings_key]).read_text(encoding="utf-8"))
+    report = blind_reader.score(document, FIXTURE, set(entry["phenomena_in_scope"]))
+    check(f"specimen findings '{findings_key}' score as expected", report["passed"] is expected_pass and report["governance"] == "ok")
+
 failed = [name for name, ok in checks if not ok]
 if failed:
     for name in failed:

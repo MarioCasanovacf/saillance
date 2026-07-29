@@ -1,0 +1,28 @@
+{
+  "reader": "reader-fixture",
+  "producer": "producer-fixture",
+  "specimen": "passing-account-homogeneity.html",
+  "note": "Recorded fixture, not an independent reading. It exercises the scorer against the packet built from this specimen; a verification verdict requires a reader who is not the producer.",
+  "findings": [
+    {
+      "statement": "Both regions land on the same mean of 100, but their accounts are not comparable: one region's accounts sit within a few units of that mean while the other's are spread from 55 to 145.",
+      "view": "1",
+      "confidence": "high"
+    },
+    {
+      "statement": "One account at 438 minutes carries the mean of the support load: the marked mean of 108 sits far above the marked median of 67, and no account is anywhere near 108.",
+      "view": "2",
+      "confidence": "high"
+    },
+    {
+      "statement": "The last view reports one number per region and both numbers are identical, so nothing in it distinguishes the two account populations the first view separates.",
+      "view": "3",
+      "confidence": "high"
+    },
+    {
+      "statement": "Every view is a single snapshot; nothing here says whether any of this is moving over time.",
+      "view": "1",
+      "confidence": "medium"
+    }
+  ]
+}

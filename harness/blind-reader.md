@@ -25,6 +25,12 @@ what a chart owes any reader: marks, axes, direct labels, and captions with unit
 source, and sample size. Rendering scripts and inline data stay, so the packet still opens as a
 plain file.
 
+Two frozen deliverables in `specimens/` are the worked examples — one that passes the gates and one
+built to fail a named gate — so the packet build and the scoring below can be run end to end
+against real rendered output rather than described. Note that inline data survives stripping: a
+specimen that inlines raw rows hands the reader structure no view encodes, so a specimen meant to
+be blind to a phenomenon must not inline the rows that carry it. See `specimens/README.md`.
+
 The reader also receives one fixed, neutral instruction, and only this one:
 
 > Describe what these views show about the data. Report anything that would change a decision
@@ -59,19 +65,39 @@ structure, not vocabulary.
 
 ## Criterion: named unprompted
 
-A phenomenon counts as **named unprompted** when at least one finding's statement matches one of
-that phenomenon's `blind_evidence_keys` groups in the fixture: every term in the group must
-appear in the statement (case-insensitive substring). The key groups are deliberately
-conservative synonym families — a floor, not a ceiling. Two consequences, stated openly:
+A phenomenon counts as **named unprompted** when a reader who was told nothing states what the
+data does, in their own words, and the statement is about the phenomenon rather than about the
+page. That judgment belongs to the blind rubric and to a human adjudicator who is not the producer.
 
-- A keyword miss is not proof of failure. A human adjudicator may accept a finding the keys
+The mechanical criterion is a **screen, not a verification of legibility**. `blind_reader.py`
+matches a finding against that phenomenon's `blind_evidence_keys` groups in the fixture: every
+term in a group must appear in the statement as a case-insensitive substring. That is keyword
+bingo, and it is wrong in both directions:
+
+- **False negative.** A reader who describes the phenomenon correctly in vocabulary the key groups
+  do not contain is scored `missed` while having understood everything.
+- **False positive.** A reader who parrots the domain's words without understanding the data is
+  scored `named` while having understood nothing.
+
+It is kept anyway, and deliberately: as a deterministic floor that runs with the standard library
+alone, it discards noise and surface-only readings at zero cost and with no infrastructure, which
+is exactly what a floor is for. What it must never do is stand in for the judgment.
+
+Consequences, stated openly:
+
+- A screen miss is not proof of failure. A human adjudicator may accept a finding the keys
   missed, recording the statement and the reason — but that adjudicator is never the producer.
-- A keyword hit is not proof of insight if the packet leaked. Governance (what the reader
-  received) outranks scoring (what the reader said).
+- A screen hit is not proof of insight, and it is worth nothing if the packet leaked. Governance
+  (what the reader received) outranks scoring (what the reader said).
+- **Optimizing against the screen is learning to pass your own exam.** Wording a specimen, a
+  caption, or a rule so that expected readings land on the key groups improves the score and
+  nothing else. No rule is promoted on lexical agreement alone: promotion requires the blind
+  rubric, and a candidate that gains only on the screen has produced no evidence.
 
-`blind_reader.py score` applies the criterion mechanically and reports, per phenomenon, named or
+`blind_reader.py score` applies the screen mechanically and reports, per phenomenon, named or
 missed, plus the governance verdict. It exits nonzero when any phenomenon in scope goes unnamed
-or the producer≠reader rule is violated, so the score can gate a calibration round.
+or the producer≠reader rule is violated, so the screen can gate a calibration round — gate, not
+decide it.
 
 ## Execution contexts
 

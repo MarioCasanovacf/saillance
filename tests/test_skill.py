@@ -5,14 +5,16 @@ import re
 import sys
 import tempfile
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-# The name is a placeholder until fixed: discover it from the single skill directory so that a
-# rename touches no assert, no test name, and no cross-reference in this file.
+# The name is confined to three touchpoints by design: discover it from the single skill directory
+# so that a rename touches no assert, no test name, and no cross-reference in this file.
 SKILL = next(p for p in (ROOT / "skill").iterdir() if p.is_dir())
 SKILL_NAME = SKILL.name
 HARNESS = ROOT / "harness"
+SPECIMENS = HARNESS / "specimens"
 sys.path.insert(0, str(HARNESS))
 import blind_reader  # noqa: E402
 import serenissima_adapter  # noqa: E402
@@ -546,10 +548,10 @@ class SkillDogfoodTests(unittest.TestCase):
                     self.assertTrue(signature.structurally_distinct(sig_a, sig_b))
 
 
-class SkillRenameIsolationTests(unittest.TestCase):
-    """The name is a placeholder. It may appear only in the skill directory name, the SKILL.md
-    frontmatter and H1, and the README rename runbook. Everything else must survive a rename
-    untouched."""
+class SkillNameIsolationTests(unittest.TestCase):
+    """The name is settled but stays confined: it may appear only in the skill directory name and
+    in the SKILL.md frontmatter and H1, plus the README. No test, assert, contract id, CSS class,
+    or cross-reference carries it, so a future rename would touch three places."""
 
     def test_name_appears_nowhere_outside_its_declared_touchpoints(self):
         allowed = {ROOT / "README.md", SKILL / "SKILL.md"}
@@ -572,12 +574,17 @@ class SkillRenameIsolationTests(unittest.TestCase):
         ]
         self.assertEqual(bearing, [f"name: {SKILL_NAME}", f"# {SKILL_NAME.capitalize()}"])
 
-    def test_readme_documents_the_rename_runbook(self):
+    def test_the_name_denotes_the_acceptance_criterion_in_the_readme(self):
+        """What the name means is the criterion, not the method: the README must open with it."""
         readme = normalized(ROOT / "README.md")
-        self.assertIn("rename", readme.casefold())
-        for touchpoint in ("skill/", "frontmatter", "H1", "README"):
-            with self.subTest(touchpoint=touchpoint):
-                self.assertIn(touchpoint, readme)
+        opening = readme[: readme.index("## ")]
+        self.assertIn(
+            "A phenomenon counts as visible only when an independent reader names it "
+            "without being prompted",
+            opening,
+        )
+        self.assertIn("acceptance criterion", opening)
+        self.assertIn("Parallax is the method", opening)
 
 
 class SkillBlindReaderTests(unittest.TestCase):
@@ -700,6 +707,317 @@ class SerenissimaAdapterTests(unittest.TestCase):
         self.assertTrue(adapter_spec["optional"])
         self.assertTrue(adapter_spec["routes_execution_only"])
         self.assertTrue(CONTRACT["blind_reader"]["producer_is_not_approver"])
+
+
+class GoldenSpecimenTests(unittest.TestCase):
+    """The specimens are the only place where this repository's claims meet real rendered output.
+
+    Everything here judges procedure — signature validity, distinctness, packet hygiene, provenance,
+    and whether a declared gate closes — never whether a chart reached the right conclusion.
+    """
+
+    VOID_TAGS = {
+        "area", "base", "br", "col", "embed", "hr", "img", "input", "link",
+        "meta", "param", "source", "track", "wbr",
+    }
+    EXTERNAL_TAGS = {"link", "img", "iframe", "object", "embed", "video", "audio", "source"}
+    SVG_NAMESPACE = "http://www.w3.org/2000/svg"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.manifest = json.loads(
+            (SPECIMENS / "manifest.json").read_text(encoding="utf-8")
+        )
+        cls.by_expectation = {s["expectation"]: s for s in cls.manifest["specimens"]}
+        cls.passing = cls.by_expectation["pass"]
+        cls.failing = cls.by_expectation["fail"]
+
+    def text_of(self, entry):
+        return (SPECIMENS / entry["file"]).read_text(encoding="utf-8")
+
+    def signatures_of(self, entry):
+        pattern = re.compile(
+            r"class=\"structural-signature\">\s*(\{.*?\})\s*</script>", re.DOTALL
+        )
+        return [json.loads(m) for m in pattern.findall(self.text_of(entry))]
+
+    def dataset_of(self, entry):
+        match = re.search(
+            r"<script type=\"application/json\" id=\"dataset\">(.*?)</script>",
+            self.text_of(entry),
+            re.DOTALL,
+        )
+        self.assertIsNotNone(match, "specimen must inline its dataset as JSON")
+        return json.loads(match.group(1))
+
+    def phenomena_in_scope(self, entry):
+        scope = set(entry["phenomena_in_scope"])
+        selected = [p for p in FIXTURE["planted_phenomena"] if p["phenomenon_id"] in scope]
+        self.assertEqual(len(selected), len(scope), "manifest names an unknown phenomenon")
+        return selected
+
+    def parse(self, entry):
+        """Parse a specimen with the standard-library HTML parser and report its structure."""
+        void_tags = self.VOID_TAGS
+
+        class Structure(HTMLParser):
+            def __init__(self):
+                super().__init__(convert_charrefs=True)
+                self.stack = []
+                self.unbalanced = []
+                self.tags = []
+                self.attributes = []
+                self.declarations = []
+
+            def handle_decl(self, decl):
+                self.declarations.append(decl)
+
+            def handle_starttag(self, tag, attrs):
+                self.tags.append(tag)
+                self.attributes.extend((tag, key, value) for key, value in attrs)
+                if tag not in void_tags:
+                    self.stack.append(tag)
+
+            def handle_startendtag(self, tag, attrs):
+                self.tags.append(tag)
+                self.attributes.extend((tag, key, value) for key, value in attrs)
+
+            def handle_endtag(self, tag):
+                if tag in void_tags:
+                    return
+                if self.stack and self.stack[-1] == tag:
+                    self.stack.pop()
+                else:
+                    self.unbalanced.append(tag)
+
+        structure = Structure()
+        structure.feed(self.text_of(entry))
+        structure.close()
+        return structure
+
+    def assert_self_contained(self, entry):
+        text = self.text_of(entry)
+        structure = self.parse(entry)
+        self.assertEqual(structure.unbalanced, [], "unbalanced end tags")
+        self.assertEqual(structure.stack, [], "unclosed elements")
+        self.assertEqual([d.casefold() for d in structure.declarations], ["doctype html"])
+        for tag, key, value in structure.attributes:
+            with self.subTest(tag=tag, attribute=key):
+                self.assertNotEqual(key, "src", "no element may fetch a resource")
+                if key == "href":
+                    self.assertTrue(value.startswith("#"), f"external href: {value}")
+        for tag in sorted(self.EXTERNAL_TAGS):
+            with self.subTest(tag=tag):
+                self.assertNotIn(
+                    tag, structure.tags, f"<{tag}> can only reference an external asset"
+                )
+        for forbidden in ("@import", "url(", "npm ", "require(", 'type="module"'):
+            with self.subTest(forbidden=forbidden):
+                self.assertNotIn(forbidden, text)
+        occurrences = re.findall(r"https?://[^\s\"'<)]+", text)
+        self.assertEqual(
+            set(occurrences),
+            {self.SVG_NAMESPACE},
+            "the only URL allowed is the SVG namespace passed to createElementNS",
+        )
+
+    # --- the passing specimen ------------------------------------------------
+
+    def test_passing_specimen_is_parseable_self_contained_html(self):
+        self.assert_self_contained(self.passing)
+        structure = self.parse(self.passing)
+        self.assertGreaterEqual(structure.tags.count("svg"), 2)
+        self.assertIn("figcaption", structure.tags)
+        self.assertIn("title", structure.tags)
+
+    def test_passing_specimen_signatures_are_valid_and_mutually_distinct(self):
+        signatures = self.signatures_of(self.passing)
+        self.assertEqual(
+            [s["alternative_id"] for s in signatures], self.passing["alternatives"]
+        )
+        self.assertGreaterEqual(len(signatures), 2)
+        for sig in signatures:
+            with self.subTest(alternative=sig["alternative_id"]):
+                self.assertEqual(signature.validate_signature(sig), [])
+        for i in range(len(signatures)):
+            for j in range(i + 1, len(signatures)):
+                pair = (signatures[i]["alternative_id"], signatures[j]["alternative_id"])
+                with self.subTest(pair=pair):
+                    self.assertTrue(
+                        signature.structurally_distinct(signatures[i], signatures[j])
+                    )
+
+    def test_passing_specimen_activates_its_phenomena_and_declares_every_view(self):
+        entry = self.passing
+        self.assertEqual(
+            signature.validate_set(self.signatures_of(entry), self.phenomena_in_scope(entry)),
+            [],
+        )
+        text = self.text_of(entry)
+        self.assertEqual(text.count('class="declares"'), len(entry["alternatives"]))
+        self.assertEqual(text.count('class="ordering-rationale"'), 1)
+        self.assertEqual(text.count('class="discard-record"'), 1)
+
+    def test_passing_specimen_inlines_the_fixtures_own_rows(self):
+        dataset = self.dataset_of(self.passing)
+        for table in self.passing["source_tables"]:
+            with self.subTest(table=table):
+                self.assertEqual(
+                    dataset[table]["rows"], FIXTURE["tables"][table]["rows"]
+                )
+                self.assertEqual(
+                    dataset[table]["columns"], FIXTURE["tables"][table]["columns"]
+                )
+
+    def test_packet_from_the_passing_specimen_keeps_the_figures_and_loses_the_apparatus(self):
+        packet = blind_reader.build_packet(self.text_of(self.passing))
+        for kept in ("<svg", "<figcaption", 'id="dataset"', "createElementNS", "<h2>"):
+            with self.subTest(kept=kept):
+                self.assertIn(kept, packet)
+        self.assertEqual(packet.count("<svg"), self.text_of(self.passing).count("<svg"))
+        for leaked in (
+            "Privileges",
+            "refuted if",
+            "observation_unit",
+            "informative power",
+            "discarded as the answer",
+            '<p class="declares"',
+            '<aside class="discard-record"',
+        ):
+            with self.subTest(leaked=leaked):
+                self.assertNotIn(leaked, packet)
+
+    def test_findings_naming_the_phenomena_pass_and_surface_only_findings_fail(self):
+        entry = self.passing
+        scope = set(entry["phenomena_in_scope"])
+        named = json.loads(
+            (SPECIMENS / entry["findings"]["names_the_phenomena"]).read_text(encoding="utf-8")
+        )
+        surface = json.loads(
+            (SPECIMENS / entry["findings"]["surface_only"]).read_text(encoding="utf-8")
+        )
+        named_report = blind_reader.score(named, FIXTURE, scope)
+        self.assertTrue(named_report["passed"], named_report)
+        self.assertEqual(set(named_report["phenomena"].values()), {"named"})
+        surface_report = blind_reader.score(surface, FIXTURE, scope)
+        self.assertFalse(surface_report["passed"])
+        self.assertEqual(set(surface_report["phenomena"].values()), {"missed"})
+
+    # --- the negative specimen ----------------------------------------------
+
+    def test_negative_specimen_fails_the_gate_it_was_built_to_fail_and_no_other(self):
+        entry = self.failing
+        signatures = self.signatures_of(entry)
+        declared = entry["declared_failure"]
+        failures = signature.validate_set(signatures, self.phenomena_in_scope(entry))
+        self.assertEqual(len(failures), 1, failures)
+        self.assertIn(f"phenomenon not revealed: {declared['phenomenon']}", failures[0])
+        # …and not for any of the wrong reasons.
+        for sig in signatures:
+            with self.subTest(alternative=sig["alternative_id"]):
+                self.assertEqual(signature.validate_signature(sig), [])
+        for i in range(len(signatures)):
+            for j in range(i + 1, len(signatures)):
+                self.assertTrue(
+                    signature.structurally_distinct(signatures[i], signatures[j]),
+                    "the negative specimen must fail on revelation, not on cosmetic collapse",
+                )
+        text = self.text_of(entry)
+        self.assertEqual(text.count('class="declares"'), len(entry["alternatives"]))
+        self.assertEqual(text.count('class="ordering-rationale"'), 1)
+        self.assert_self_contained(entry)
+
+    def test_negative_specimen_series_is_recomputable_from_the_fixture(self):
+        dataset = self.dataset_of(self.failing)
+        by_week = {}
+        for week, _segment, customers, average in FIXTURE["tables"]["weekly_by_segment"]["rows"]:
+            by_week.setdefault(week, []).append((customers, average))
+        expected = [
+            [
+                week,
+                sum(c for c, _ in by_week[week]),
+                sum(c * a for c, a in by_week[week]) / sum(c for c, _ in by_week[week]),
+            ]
+            for week in sorted(by_week)
+        ]
+        rows = dataset["weekly_aggregate"]["rows"]
+        self.assertEqual(len(rows), len(expected))
+        for (week, customers, average), (e_week, e_customers, e_average) in zip(rows, expected):
+            with self.subTest(week=week):
+                self.assertEqual(week, e_week)
+                self.assertEqual(customers, e_customers)
+                self.assertAlmostEqual(average, e_average, delta=0.005)
+
+    def test_negative_specimen_leaves_its_phenomenon_unnamed_under_the_blind_screen(self):
+        entry = self.failing
+        findings = json.loads(
+            (SPECIMENS / entry["findings"]["misses_the_phenomenon"]).read_text(encoding="utf-8")
+        )
+        report = blind_reader.score(findings, FIXTURE, set(entry["phenomena_in_scope"]))
+        self.assertEqual(report["governance"], "ok")
+        self.assertFalse(report["passed"])
+        self.assertEqual(
+            report["phenomena"], {entry["declared_failure"]["phenomenon"]: "missed"}
+        )
+        # The packet cannot carry the phenomenon: no segment-level value survives in it, only the
+        # pre-aggregated series the views plot, with that transformation stated on the page.
+        packet = blind_reader.build_packet(self.text_of(entry))
+        self.assertNotIn("starter", packet)
+        self.assertEqual(
+            self.dataset_of(entry)["weekly_aggregate"]["columns"],
+            ["week", "customers", "avg_revenue_per_customer"],
+        )
+        self.assertIn("aggregated to one customer-weighted mean per week", packet)
+
+    # --- the pair -----------------------------------------------------------
+
+    def test_the_two_specimens_do_not_share_a_phenomenon_or_a_view_shape(self):
+        passing_scope = set(self.passing["phenomena_in_scope"])
+        failing_scope = set(self.failing["phenomena_in_scope"])
+        self.assertTrue(passing_scope)
+        self.assertTrue(failing_scope)
+        self.assertEqual(passing_scope & failing_scope, set())
+        passing_tuples = {signature.hard_tuple(s) for s in self.signatures_of(self.passing)}
+        failing_tuples = {signature.hard_tuple(s) for s in self.signatures_of(self.failing)}
+        self.assertEqual(passing_tuples & failing_tuples, set())
+        for a in self.signatures_of(self.passing):
+            for b in self.signatures_of(self.failing):
+                with self.subTest(pair=(a["alternative_id"], b["alternative_id"])):
+                    self.assertTrue(signature.structurally_distinct(a, b))
+
+    def test_specimens_are_documented_as_calibration_cases_not_templates(self):
+        manifest_flat = " ".join(json.dumps(self.manifest).split())
+        self.assertIn("calibration cases, not shapes to imitate", manifest_flat)
+        self.assertIn("findings_are_fixtures", manifest_flat)
+        specimens_readme = normalized(SPECIMENS / "README.md")
+        for phrase in (
+            "calibration cases, not canonical forms",
+            "becomes a template",
+            "Do not read them as",
+            "not produced by an independent reader",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, specimens_readme)
+        root_readme = normalized(ROOT / "README.md")
+        self.assertIn("calibration cases, not canonical forms", root_readme)
+        delivery = normalized(SKILL / "references" / "delivery-contract.md")
+        self.assertIn("not as a shape to copy", delivery)
+
+    def test_the_lexical_screen_is_never_presented_as_verification(self):
+        contract = normalized(HARNESS / "blind-reader.md")
+        calibration = normalized(SKILL / "references" / "calibration.md")
+        root_readme = normalized(ROOT / "README.md")
+        for document, name in (
+            (contract, "blind-reader.md"),
+            (calibration, "calibration.md"),
+            (root_readme, "README.md"),
+        ):
+            with self.subTest(document=name):
+                self.assertIn("screen, not a verification of legibility", document)
+                self.assertIn("lexical", document.casefold())
+        self.assertIn("Optimizing against the screen is learning to pass your own exam", contract)
+        self.assertIn("promoted on lexical agreement alone", root_readme)
+        self.assertIn("No promotion ever rests on lexical agreement alone", calibration)
 
 
 if __name__ == "__main__":

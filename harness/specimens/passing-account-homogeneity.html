@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study — is a per-account average a decision-grade number?</title>
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --ink-soft: #5c5c5c;
+    --rule: #d8d8d8;
+    --mark: #2f2f2f;
+    --mark-soft: #9a9a9a;
+    --page: #ffffff;
+    --measure: 62ch;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+    max-width: 60rem;
+    background: var(--page);
+    color: var(--ink);
+    font: 400 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 .75rem; }
+  h2 { font-size: 1.05rem; margin: 0 0 .4rem; font-weight: 600; }
+  p { max-width: var(--measure); }
+  .provenance, .unrun-checks { color: var(--ink-soft); font-size: .875rem; }
+  .ordering-rationale { font-size: .9375rem; border-left: 2px solid var(--rule); padding-left: .75rem; }
+  .declares { font-size: .9375rem; color: var(--ink-soft); margin: 0 0 .75rem; }
+  section { margin: 2.5rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  figure { margin: .5rem 0 0; }
+  figcaption { color: var(--ink-soft); font-size: .8125rem; margin-top: .35rem; max-width: var(--measure); }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .axis-line, .tick-line { stroke: var(--rule); stroke-width: 1; }
+  .tick-label { fill: var(--ink-soft); font-size: 11px; }
+  .axis-title { fill: var(--ink-soft); font-size: 11px; letter-spacing: .02em; }
+  .mark { fill: var(--mark); }
+  .mark-open { fill: none; stroke: var(--mark); stroke-width: 1.5; }
+  .reference-line { stroke: var(--mark-soft); stroke-width: 1; stroke-dasharray: 4 3; }
+  .reference-label { fill: var(--ink-soft); font-size: 11px; }
+  .group-label { fill: var(--ink); font-size: 12px; font-weight: 600; }
+  .discard-record { margin: 2.5rem 0 0; padding: 1rem 1.25rem; background: #f6f6f6; font-size: .9375rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Is a per-account average a decision-grade number?</h1>
+  <p class="provenance">Source: synthetic benchmark fixture (<code>harness/fixture.json</code>), frozen 2026-07-28.
+    Monthly revenue in currency units per account, n=16 accounts across two regions; support load in minutes
+    per account, n=9. No transformation was applied before this file was built: both tables are inlined
+    verbatim and every number on the page is computed in the browser from them.
+    Synthetic data created only for this skill's calibration benchmark — never present it as a real product,
+    client, or production result.</p>
+  <p class="ordering-rationale">Ordered from greater to lesser informative power with respect to the question.
+    View 1 shows every account and can settle the question on its own; view 2 quantifies how far one
+    observation can move a summary; view 3 is the summary the organization currently reads, kept last and
+    at the same scale as view 1 so that what it costs is visible rather than argued.</p>
+</header>
+
+<section data-alt="a1">
+  <h2>1 · Every account, by region</h2>
+  <p class="declares">Privileges the shape of each region's account population and the distance between
+    individual accounts; sacrifices any read of change over time, since this is a single snapshot;
+    refuted if the accounts of both regions occupy the same interval around their centre, in which case a
+    regional average would describe every account well enough to decide on.</p>
+  <figure>
+    <svg id="view-a1" viewBox="0 0 720 280" role="img"
+         aria-label="Monthly revenue of each account, plotted per region, with each region's mean marked."></svg>
+    <figcaption>One mark per account. Monthly revenue, currency units, snapshot frozen 2026-07-28,
+      n=16 accounts. Source: synthetic benchmark fixture.</figcaption>
+  </figure>
+  <script type="application/json" class="structural-signature">
+  {
+    "alternative_id": "a1",
+    "observation_unit": "raw_row",
+    "transformation": "identity",
+    "channels": {"region": "x", "monthly_revenue": "y"},
+    "question": "How far apart are the individual accounts inside each region?"
+  }
+  </script>
+</section>
+
+<section data-alt="a2">
+  <h2>2 · Support load, one bar per account, ranked</h2>
+  <p class="declares">Privileges the weight of the single heaviest account against the rest and the gap
+    between the two centre statistics; sacrifices the revenue question entirely, since it encodes support
+    minutes; refuted if the ranked bars descend gradually and the two centre statistics coincide, in which
+    case the mean would be a fair description of an account's support load.</p>
+  <figure>
+    <svg id="view-a2" viewBox="0 0 720 320" role="img"
+         aria-label="Support minutes per account, one horizontal bar per account, ranked from longest to shortest, with mean and median marked."></svg>
+    <figcaption>One bar per account, ranked. Support load in minutes per account, snapshot frozen
+      2026-07-28, n=9 accounts. Source: synthetic benchmark fixture.</figcaption>
+  </figure>
+  <script type="application/json" class="structural-signature">
+  {
+    "alternative_id": "a2",
+    "observation_unit": "rank_position",
+    "transformation": "rank",
+    "transformation_note": "accounts ordered by support minutes, descending; mean and median drawn as reference lines",
+    "channels": {"account_id": "order", "minutes": "x"},
+    "question": "How much of the support load sits in a single account?"
+  }
+  </script>
+</section>
+
+<section data-alt="a3">
+  <h2>3 · Regional means</h2>
+  <p class="declares">Privileges the comparison the organization actually reads today, on the most precise
+    channel available for a quantity; sacrifices every account-level fact — spread, tails, and the
+    position of any individual account; refuted if the two bars differ, which would at least make the
+    regions distinguishable at this level of aggregation.</p>
+  <figure>
+    <svg id="view-a3" viewBox="0 0 720 260" role="img"
+         aria-label="Mean monthly revenue per region, one bar per region, on the same scale as view 1."></svg>
+    <figcaption>One bar per region, plotted on the same revenue scale as view 1. Mean monthly revenue,
+      currency units, snapshot frozen 2026-07-28, n=16 accounts. Source: synthetic benchmark fixture.</figcaption>
+  </figure>
+  <script type="application/json" class="structural-signature">
+  {
+    "alternative_id": "a3",
+    "observation_unit": "group_aggregate",
+    "transformation": "aggregate",
+    "transformation_note": "arithmetic mean of monthly_revenue per region",
+    "channels": {"region": "x", "mean_monthly_revenue": "y"},
+    "question": "Do the regions differ in their average monthly revenue?"
+  }
+  </script>
+</section>
+
+<aside class="discard-record">
+  View 3 is the familiar form and it ships last, not first. It was considered as the single deliverable —
+  two bars, one number each, the shape every dashboard already carries — and discarded as the answer to
+  this question: on this data it is the only view of the three that cannot fail, because both bars are
+  identical whatever the accounts behind them do. It ships as the contrast that shows what the summary
+  omits, on the same scale as view 1 so the omission is measurable. A boxplot of the same two regions
+  was also considered and dropped: it would have added a second layer of summary statistics without
+  adding an observation the reader cannot already see in view 1 at this sample size.
+</aside>
+
+<p class="unrun-checks">Checks that could not run: no browser, screenshot, or rendering tool was available
+  in the environment that produced this file, so the rendered pixels were never inspected. The geometry
+  was verified by reading the emitted markup and by recomputing every plotted value from the inlined
+  tables; legibility at small viewport widths and colour rendering on a real display remain unverified.</p>
+
+<script type="application/json" id="dataset">
+{
+  "source": "harness/fixture.json",
+  "frozen": "2026-07-28",
+  "accounts_snapshot": {
+    "columns": ["account_id", "region", "monthly_revenue"],
+    "rows": [
+      ["a-01", "region_a", 96], ["a-02", "region_a", 98], ["a-03", "region_a", 99],
+      ["a-04", "region_a", 100], ["a-05", "region_a", 100], ["a-06", "region_a", 101],
+      ["a-07", "region_a", 102], ["a-08", "region_a", 104],
+      ["b-01", "region_b", 55], ["b-02", "region_b", 70], ["b-03", "region_b", 85],
+      ["b-04", "region_b", 95], ["b-05", "region_b", 105], ["b-06", "region_b", 115],
+      ["b-07", "region_b", 130], ["b-08", "region_b", 145]
+    ]
+  },
+  "support_minutes": {
+    "columns": ["account_id", "minutes"],
+    "rows": [
+      ["s-01", 62], ["s-02", 64], ["s-03", 65], ["s-04", 66], ["s-05", 67],
+      ["s-06", 68], ["s-07", 70], ["s-08", 72], ["s-09", 438]
+    ]
+  }
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var data = JSON.parse(document.getElementById("dataset").textContent);
+
+  function rows(table, columns) {
+    return data[table].rows.map(function (row) {
+      var record = {};
+      columns.forEach(function (name, index) { record[name] = row[index]; });
+      return record;
+    });
+  }
+
+  function el(name, attributes, text) {
+    var node = document.createElementNS(SVG_NS, name);
+    Object.keys(attributes || {}).forEach(function (key) {
+      node.setAttribute(key, String(attributes[key]));
+    });
+    if (text !== undefined) { node.textContent = String(text); }
+    return node;
+  }
+
+  function linear(domain, range) {
+    var d0 = domain[0], d1 = domain[1], r0 = range[0], r1 = range[1];
+    return function (value) { return r0 + (value - d0) / (d1 - d0) * (r1 - r0); };
+  }
+
+  function mean(values) {
+    return values.reduce(function (a, b) { return a + b; }, 0) / values.length;
+  }
+
+  function median(values) {
+    var sorted = values.slice().sort(function (a, b) { return a - b; });
+    var middle = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+  }
+
+  function verticalAxis(svg, scale, ticks, x, title) {
+    svg.appendChild(el("line", {
+      "class": "axis-line", x1: x, x2: x, y1: scale(ticks[ticks.length - 1]), y2: scale(ticks[0])
+    }));
+    ticks.forEach(function (value) {
+      var y = scale(value);
+      svg.appendChild(el("line", { "class": "tick-line", x1: x - 4, x2: x, y1: y, y2: y }));
+      svg.appendChild(el("text", {
+        "class": "tick-label", x: x - 8, y: y + 4, "text-anchor": "end"
+      }, value));
+    });
+    svg.appendChild(el("text", { "class": "axis-title", x: x - 8, y: scale(ticks[ticks.length - 1]) - 14 }, title));
+  }
+
+  // View 1 — one mark per account, positioned by region and revenue.
+  (function viewA1() {
+    var svg = document.getElementById("view-a1");
+    var accounts = rows("accounts_snapshot", data.accounts_snapshot.columns);
+    var regions = [];
+    accounts.forEach(function (account) {
+      if (regions.indexOf(account.region) === -1) { regions.push(account.region); }
+    });
+    var y = linear([40, 160], [235, 40]);
+    var columnX = { };
+    regions.forEach(function (region, index) { columnX[region] = 210 + index * 300; });
+
+    verticalAxis(svg, y, [40, 60, 80, 100, 120, 140, 160], 120, "monthly revenue");
+
+    regions.forEach(function (region) {
+      var values = accounts.filter(function (a) { return a.region === region; })
+                           .map(function (a) { return a.monthly_revenue; });
+      var centre = mean(values);
+      var x = columnX[region];
+      svg.appendChild(el("line", {
+        "class": "reference-line", x1: x - 70, x2: x + 70, y1: y(centre), y2: y(centre)
+      }));
+      svg.appendChild(el("text", {
+        "class": "reference-label", x: x + 76, y: y(centre) + 4
+      }, "mean " + centre));
+      svg.appendChild(el("text", {
+        "class": "group-label", x: x, y: 262, "text-anchor": "middle"
+      }, region));
+    });
+
+    var seen = {};
+    accounts.forEach(function (account) {
+      var index = seen[account.region] = (seen[account.region] || 0) + 1;
+      var offset = ((index - 1) % 4 - 1.5) * 16;
+      svg.appendChild(el("circle", {
+        "class": "mark-open", cx: columnX[account.region] + offset, cy: y(account.monthly_revenue), r: 4.5
+      }));
+    });
+  }());
+
+  // View 2 — accounts ranked by support minutes, length from a common baseline.
+  (function viewA2() {
+    var svg = document.getElementById("view-a2");
+    var accounts = rows("support_minutes", data.support_minutes.columns)
+      .sort(function (a, b) { return b.minutes - a.minutes; });
+    var values = accounts.map(function (a) { return a.minutes; });
+    var baseline = 190;
+    var x = linear([0, 450], [baseline, 700]);
+    var barHeight = 20;
+    var gap = 8;
+    var top = 46;
+
+    [0, 100, 200, 300, 400].forEach(function (value) {
+      svg.appendChild(el("line", {
+        "class": "tick-line", x1: x(value), x2: x(value), y1: top - 8, y2: top + accounts.length * (barHeight + gap)
+      }));
+      svg.appendChild(el("text", {
+        "class": "tick-label", x: x(value), y: top - 14, "text-anchor": "middle"
+      }, value));
+    });
+    svg.appendChild(el("text", { "class": "axis-title", x: baseline, y: 22 }, "support minutes"));
+
+    accounts.forEach(function (account, index) {
+      var y = top + index * (barHeight + gap);
+      svg.appendChild(el("text", {
+        "class": "tick-label", x: baseline - 10, y: y + barHeight - 6, "text-anchor": "end"
+      }, account.account_id));
+      svg.appendChild(el("rect", {
+        "class": "mark", x: baseline, y: y, width: Math.max(1, x(account.minutes) - baseline), height: barHeight
+      }));
+      svg.appendChild(el("text", {
+        "class": "tick-label", x: x(account.minutes) + 6, y: y + barHeight - 6
+      }, account.minutes));
+    });
+
+    var bottom = top + accounts.length * (barHeight + gap) + 6;
+    [["mean", mean(values)], ["median", median(values)]].forEach(function (pair) {
+      var label = pair[0], value = pair[1];
+      svg.appendChild(el("line", {
+        "class": "reference-line", x1: x(value), x2: x(value), y1: top - 8, y2: bottom
+      }));
+      svg.appendChild(el("text", {
+        "class": "reference-label", x: x(value), y: bottom + 14, "text-anchor": "middle"
+      }, label + " " + value));
+    });
+  }());
+
+  // View 3 — the summary: one bar per region, on view 1's revenue scale.
+  (function viewA3() {
+    var svg = document.getElementById("view-a3");
+    var accounts = rows("accounts_snapshot", data.accounts_snapshot.columns);
+    var byRegion = {};
+    accounts.forEach(function (account) {
+      (byRegion[account.region] = byRegion[account.region] || []).push(account.monthly_revenue);
+    });
+    var regions = Object.keys(byRegion);
+    var y = linear([0, 160], [215, 40]);
+
+    verticalAxis(svg, y, [0, 40, 80, 120, 160], 120, "mean monthly revenue");
+
+    regions.forEach(function (region, index) {
+      var centre = mean(byRegion[region]);
+      var x = 170 + index * 260;
+      svg.appendChild(el("rect", {
+        "class": "mark", x: x, y: y(centre), width: 110, height: y(0) - y(centre)
+      }));
+      svg.appendChild(el("text", {
+        "class": "reference-label", x: x + 55, y: y(centre) - 8, "text-anchor": "middle"
+      }, centre));
+      svg.appendChild(el("text", {
+        "class": "group-label", x: x + 55, y: 238, "text-anchor": "middle"
+      }, region));
+    });
+  }());
+}());
+</script>
+
+</body>
+</html>

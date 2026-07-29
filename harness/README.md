@@ -22,9 +22,16 @@ Procedure:
 6. Reveal the variants only after scoring.
 7. Promote reusable rules; never copy specimen-specific values into the skill.
 
+`specimens/` holds two golden deliverables built on `fixture.json` — one that passes the gates and
+one built to fail a single named gate — as real self-contained HTML with no build step. They are
+the input to the blind-reader loop and the proof that the delivery contract is implementable; they
+are calibration cases, never forms to imitate. See `specimens/README.md`.
+
 Phenomenon revelation is verified independently through the blind-reader protocol: contract in
 `blind-reader.md`, reference implementation in `blind_reader.py` (build the stripped packet,
-collect findings, score them; producer is never approver). `serenissima_adapter.py` optionally
+collect findings, score them; producer is never approver). The scorer's keyword matching is a
+screen that discards noise, not a verification of legibility, and never the basis of a promotion.
+`serenissima_adapter.py` optionally
 routes execution to a mounted serenissima-harness workspace; it changes nothing about the
 contract, and the harness is not required.
 

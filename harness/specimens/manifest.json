@@ -1,0 +1,44 @@
+{
+  "manifest_id": "golden-specimens-v1",
+  "purpose": "Two frozen deliverables built on fixture.json, one that passes the gates and one that fails a named gate on purpose, so the delivery contract and the blind-reader loop are exercised against real rendered output instead of being described.",
+  "never_hand_this_file_to_a_blind_reader": "This manifest names phenomena and expected failures, which blind-reader.md lists as forbidden inputs. It is kept outside the specimen HTML for exactly that reason: the packet built from a specimen must not carry it.",
+  "not_a_canonical_form": "These are calibration cases, not shapes to imitate. Copying a specimen's structure instead of deriving alternatives from the question is the failure mode this pair is most likely to cause; see README.md in this directory.",
+  "specimens": [
+    {
+      "file": "passing-account-homogeneity.html",
+      "expectation": "pass",
+      "decision_question": "Is a per-account average a decision-grade number for these accounts?",
+      "source_tables": ["accounts_snapshot", "support_minutes"],
+      "phenomena_in_scope": ["dispersion_hidden_by_mean", "high_leverage_outlier"],
+      "alternatives": ["a1", "a2", "a3"],
+      "familiar_form_shipped": "a3, with its discard record",
+      "findings": {
+        "names_the_phenomena": "passing-findings-named.json",
+        "surface_only": "passing-findings-surface.json"
+      }
+    },
+    {
+      "file": "failing-aggregate-only.html",
+      "expectation": "fail",
+      "decision_question": "Is revenue per customer improving?",
+      "source_tables": ["weekly_by_segment"],
+      "phenomena_in_scope": ["sign_reversal_across_segments"],
+      "alternatives": ["b1", "b2"],
+      "declared_failure": {
+        "gate": "minimal-channel activation",
+        "phenomenon": "sign_reversal_across_segments",
+        "reason": "Both alternatives pool every customer into one weighted mean, so neither puts the segment variable on facet or color. The set is well formed and genuinely distinct in structure, and still structurally incapable of revealing the reversal it was pointed at. Its aggregate series inverts the conclusion: every segment rises while the plotted line falls.",
+        "wrong_reasons_it_must_not_fail_for": [
+          "an invalid signature",
+          "cosmetic collapse between its two alternatives",
+          "a missing declaration, ordering rationale, or discard record",
+          "an external resource or a build step"
+        ]
+      },
+      "findings": {
+        "misses_the_phenomenon": "failing-findings-missed.json"
+      }
+    }
+  ],
+  "findings_are_fixtures": "The findings files in this directory are recorded fixtures that exercise the scorer against these packets. They were not produced by an independent reader, so they are evidence about the scorer and the specimens, never a verification verdict: a real round needs a reader who is not the producer, per blind-reader.md."
+}

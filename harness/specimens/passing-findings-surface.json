@@ -1,0 +1,23 @@
+{
+  "reader": "reader-fixture",
+  "producer": "producer-fixture",
+  "specimen": "passing-account-homogeneity.html",
+  "note": "Recorded fixture of a surface-only reading of the same packet. It must not pass: describing the page is not naming what the data does.",
+  "findings": [
+    {
+      "statement": "The three figures share one typeface, one ink weight, and consistent margins; the marks are styled identically across them.",
+      "view": "1",
+      "confidence": "high"
+    },
+    {
+      "statement": "Axis labels are direct and unobtrusive, captions carry units and sample size, and the page holds together as one document.",
+      "view": "2",
+      "confidence": "high"
+    },
+    {
+      "statement": "The charts are legible and there is no decoration competing with the marks.",
+      "view": "3",
+      "confidence": "medium"
+    }
+  ]
+}

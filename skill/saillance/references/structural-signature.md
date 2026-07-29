@@ -1,9 +1,11 @@
 # Structural signature
 
 So that structural distinctness is verifiable by machine and not left to judgment, every
-alternative ships with a structured, program-readable metadata block. Its four fields correspond
-to levels of Wilkinson's grammar: what the data became, how it got there, where each variable
-lives visually, and what question the view answers.
+alternative ships with a structured, program-readable metadata block. Three of its four fields name
+components of Wilkinson's grammar — data and variables for what the data became, statistics for how
+it got there, aesthetics for where each variable lives visually — and the fourth, the question, is
+this skill's own and belongs to no grammar. The signature is a deliberate projection of that
+grammar, not a summary of it: scales, coordinates, and guides sit outside it.
 
 ## The four fields
 

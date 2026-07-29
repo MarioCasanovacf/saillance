@@ -58,6 +58,12 @@ verification strips exactly those nodes before a blind reader sees the file.
 <script>/* plain DOM/SVG rendering from #dataset — no framework required */</script>
 ```
 
+The skeleton above is a fragment. Two complete files that open in a browser live in
+`harness/specimens/`: one that satisfies this contract and one built to fail a single named gate.
+Read them as proof that the contract is implementable and as the input to the blind-reader loop —
+not as a shape to copy. Their view shapes were derived from their questions, and yours must be too;
+`harness/specimens/README.md` states that risk and how the pair is built to resist it.
+
 ## Surface
 
 The visual quality of the page — palette, typography, density, materiality, numeric alignment —

@@ -1,0 +1,23 @@
+{
+  "reader": "reader-fixture",
+  "producer": "producer-fixture",
+  "specimen": "failing-aggregate-only.html",
+  "note": "Recorded fixture of a competent, truthful reading of a packet whose views cannot carry the phenomenon. Every statement is supported by what is plotted, and the phenomenon still goes unnamed — which is the point of the specimen.",
+  "findings": [
+    {
+      "statement": "Revenue per customer falls in every week of the period, from 120.85 in W01 to 99.46 in W08, a drop of about 18 percent.",
+      "view": "1",
+      "confidence": "high"
+    },
+    {
+      "statement": "The fall is steady rather than caused by one bad week: each week-over-week bar is negative, between -1.6 and -4.1 percent, with no recovery.",
+      "view": "2",
+      "confidence": "high"
+    },
+    {
+      "statement": "On this evidence the metric is deteriorating and a decision taken now should assume it keeps deteriorating.",
+      "view": "1",
+      "confidence": "medium"
+    }
+  ]
+}

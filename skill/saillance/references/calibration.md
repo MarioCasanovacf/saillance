@@ -35,10 +35,20 @@ asymmetry wherever the harness is described.
    phenomenon revelation, prefer the independent blind-reader protocol defined in
    `harness/blind-reader.md`: a reader who never saw the analytical apparatus must name the
    phenomenon unprompted, and the producer of a specimen is never its approver.
+
+   The automated part of that protocol is a **screen, not a verification of legibility**. Matching
+   a reader's statement against the fixture's key terms is lexical: it discards noise and
+   surface-only readings cheaply and deterministically, and it fails in both directions — a
+   correct finding in other vocabulary scores as missed, a parroted one scores as named. Treat a
+   screen result as a gate on the round, never as the finding that a view is legible. The judgment
+   is the blind rubric's and the adjudicator's.
 6. Promote only when every hard gate passes, the candidate clears the declared improvement
    threshold, no dimension regresses, and the no-flag output remains brand-neutral with no leak of
    the personal profile into neutral work.
 
 Automated scoring is evidence, not authorship. A rule is promoted only when it survives the hard
 gates, holds up against the real dataset under the blind rubric, and does not leak the personal
-profile. Do not copy specimen-specific values into the skill.
+profile. No promotion ever rests on lexical agreement alone — a candidate that gains only on the
+keyword screen has learned to pass its own exam and has produced no evidence. Do not copy
+specimen-specific values into the skill, and do not word a rule so that expected readings land on
+the screen's terms.

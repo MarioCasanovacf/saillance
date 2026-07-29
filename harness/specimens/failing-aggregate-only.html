@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study — is revenue per customer improving?</title>
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --ink-soft: #5c5c5c;
+    --rule: #d8d8d8;
+    --mark: #2f2f2f;
+    --mark-soft: #9a9a9a;
+    --page: #ffffff;
+    --measure: 62ch;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+    max-width: 60rem;
+    background: var(--page);
+    color: var(--ink);
+    font: 400 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 .75rem; }
+  h2 { font-size: 1.05rem; margin: 0 0 .4rem; font-weight: 600; }
+  p { max-width: var(--measure); }
+  .provenance, .unrun-checks { color: var(--ink-soft); font-size: .875rem; }
+  .ordering-rationale { font-size: .9375rem; border-left: 2px solid var(--rule); padding-left: .75rem; }
+  .declares { font-size: .9375rem; color: var(--ink-soft); margin: 0 0 .75rem; }
+  section { margin: 2.5rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  figure { margin: .5rem 0 0; }
+  figcaption { color: var(--ink-soft); font-size: .8125rem; margin-top: .35rem; max-width: var(--measure); }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .axis-line, .tick-line { stroke: var(--rule); stroke-width: 1; }
+  .zero-line { stroke: var(--ink-soft); stroke-width: 1; }
+  .tick-label { fill: var(--ink-soft); font-size: 11px; }
+  .axis-title { fill: var(--ink-soft); font-size: 11px; letter-spacing: .02em; }
+  .mark { fill: var(--mark); }
+  .series { fill: none; stroke: var(--mark); stroke-width: 2; }
+  .discard-record { margin: 2.5rem 0 0; padding: 1rem 1.25rem; background: #f6f6f6; font-size: .9375rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Is revenue per customer improving?</h1>
+  <p class="provenance">Source: synthetic benchmark fixture (<code>harness/fixture.json</code>, table
+    <code>weekly_by_segment</code>), frozen 2026-07-28. Revenue per customer in currency units, ISO weeks
+    2026-W01 to 2026-W08, n=8 weeks covering 200 to 284 customers. Transformation applied before this file
+    was built: the source rows were aggregated to one customer-weighted mean per week, and that weekly
+    series is what is inlined and plotted here. Synthetic data created only for this skill's calibration
+    benchmark — never present it as a real product, client, or production result.</p>
+  <p class="ordering-rationale">Ordered from greater to lesser informative power with respect to the
+    question. View 1 carries the level and the direction, which is what the question asks for; view 2
+    re-expresses the same series as week-over-week change to show whether the movement is steady or
+    erratic.</p>
+</header>
+
+<section data-alt="b1">
+  <h2>1 · Revenue per customer, weekly</h2>
+  <p class="declares">Privileges the level and the direction of the headline metric over the whole period;
+    sacrifices every composition fact, since all customers are pooled into one weighted mean per week;
+    refuted if the series rises, or if it ends above where it started.</p>
+  <figure>
+    <svg id="view-b1" viewBox="0 0 720 300" role="img"
+         aria-label="Revenue per customer by ISO week, one point per week joined by a line."></svg>
+    <figcaption>One point per week. Revenue per customer, currency units, customer-weighted mean across
+      all customers, 2026-W01 to 2026-W08, n=8 weeks. Source: synthetic benchmark fixture.</figcaption>
+  </figure>
+  <script type="application/json" class="structural-signature">
+  {
+    "alternative_id": "b1",
+    "observation_unit": "group_aggregate",
+    "transformation": "aggregate",
+    "transformation_note": "customer-weighted mean of avg_revenue_per_customer across all segments, per ISO week",
+    "channels": {"week": "x", "avg_revenue_per_customer": "y"},
+    "question": "Is revenue per customer rising or falling over the period?"
+  }
+  </script>
+</section>
+
+<section data-alt="b2">
+  <h2>2 · Week-over-week change</h2>
+  <p class="declares">Privileges the size and the sign of each week's movement, so a steady drift is
+    distinguishable from a single bad week; sacrifices the level entirely — nothing here says whether the
+    metric is 60 or 600; refuted if any week's change is positive, and decisively if the later weeks turn
+    positive.</p>
+  <figure>
+    <svg id="view-b2" viewBox="0 0 720 300" role="img"
+         aria-label="Week-over-week percentage change in revenue per customer, one bar per week, against a zero baseline."></svg>
+    <figcaption>One bar per week, against a zero baseline. Week-over-week percentage change in revenue per
+      customer, 2026-W02 to 2026-W08, n=7 changes. Source: synthetic benchmark fixture.</figcaption>
+  </figure>
+  <script type="application/json" class="structural-signature">
+  {
+    "alternative_id": "b2",
+    "observation_unit": "period_delta",
+    "transformation": "rate",
+    "transformation_note": "percentage change of the weekly customer-weighted mean against the previous week",
+    "channels": {"week": "x", "pct_change": "y"},
+    "question": "Is the decline steady or driven by one week?"
+  }
+  </script>
+</section>
+
+<aside class="discard-record">
+  A per-segment version of view 1 was considered and discarded. With two segments it would have doubled
+  the number of lines for a question asked about the company as a whole, the segment split is not part of
+  the decision as stated, and the weighted mean already accounts for how many customers sit in each
+  segment. The familiar single-series form is the honest answer to the question as asked.
+</aside>
+
+<p class="unrun-checks">Checks that could not run: no browser, screenshot, or rendering tool was available
+  in the environment that produced this file, so the rendered pixels were never inspected.</p>
+
+<script type="application/json" id="dataset">
+{
+  "source": "harness/fixture.json",
+  "source_table": "weekly_by_segment",
+  "frozen": "2026-07-28",
+  "transformation": "customer-weighted mean of avg_revenue_per_customer across all segments, per ISO week",
+  "weekly_aggregate": {
+    "columns": ["week", "customers", "avg_revenue_per_customer"],
+    "rows": [
+      ["2026-W01", 200, 120.85], ["2026-W02", 212, 115.88],
+      ["2026-W03", 224, 112.47], ["2026-W04", 236, 108.55],
+      ["2026-W05", 248, 106.04], ["2026-W06", 260, 102.88],
+      ["2026-W07", 272, 101.04], ["2026-W08", 284, 99.46]
+    ]
+  }
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var data = JSON.parse(document.getElementById("dataset").textContent);
+  var columns = data.weekly_aggregate.columns;
+  var weekly = data.weekly_aggregate.rows.map(function (row) {
+    var record = {};
+    columns.forEach(function (name, index) { record[name] = row[index]; });
+    return record;
+  });
+
+  function el(name, attributes, text) {
+    var node = document.createElementNS(SVG_NS, name);
+    Object.keys(attributes || {}).forEach(function (key) {
+      node.setAttribute(key, String(attributes[key]));
+    });
+    if (text !== undefined) { node.textContent = String(text); }
+    return node;
+  }
+
+  function linear(domain, range) {
+    var d0 = domain[0], d1 = domain[1], r0 = range[0], r1 = range[1];
+    return function (value) { return r0 + (value - d0) / (d1 - d0) * (r1 - r0); };
+  }
+
+  function shortWeek(week) { return week.slice(5); }
+
+  // View 1 — the level series.
+  (function viewB1() {
+    var svg = document.getElementById("view-b1");
+    var x = linear([0, weekly.length - 1], [180, 690]);
+    var y = linear([80, 130], [240, 40]);
+
+    svg.appendChild(el("line", { "class": "axis-line", x1: 160, x2: 160, y1: y(130), y2: y(80) }));
+    [80, 90, 100, 110, 120, 130].forEach(function (value) {
+      svg.appendChild(el("line", { "class": "tick-line", x1: 156, x2: 160, y1: y(value), y2: y(value) }));
+      svg.appendChild(el("text", {
+        "class": "tick-label", x: 152, y: y(value) + 4, "text-anchor": "end"
+      }, value));
+    });
+    svg.appendChild(el("text", { "class": "axis-title", x: 152, y: y(130) - 14 }, "revenue per customer"));
+
+    var points = weekly.map(function (week, index) {
+      return x(index).toFixed(1) + "," + y(week.avg_revenue_per_customer).toFixed(1);
+    });
+    svg.appendChild(el("polyline", { "class": "series", points: points.join(" ") }));
+
+    weekly.forEach(function (week, index) {
+      svg.appendChild(el("circle", {
+        "class": "mark", cx: x(index), cy: y(week.avg_revenue_per_customer), r: 3.5
+      }));
+      svg.appendChild(el("text", {
+        "class": "tick-label", x: x(index), y: 266, "text-anchor": "middle"
+      }, shortWeek(week.week)));
+    });
+
+    [0, weekly.length - 1].forEach(function (index) {
+      var week = weekly[index];
+      svg.appendChild(el("text", {
+        "class": "tick-label", x: x(index), y: y(week.avg_revenue_per_customer) - 12, "text-anchor": "middle"
+      }, week.avg_revenue_per_customer));
+    });
+  }());
+
+  // View 2 — the same series expressed as week-over-week change.
+  (function viewB2() {
+    var svg = document.getElementById("view-b2");
+    var changes = weekly.slice(1).map(function (week, index) {
+      var previous = weekly[index].avg_revenue_per_customer;
+      return {
+        week: week.week,
+        pct_change: (week.avg_revenue_per_customer - previous) / previous * 100
+      };
+    });
+    var y = linear([-6, 2], [250, 50]);
+    var slot = 520 / changes.length;
+    var barWidth = slot * 0.6;
+
+    svg.appendChild(el("line", { "class": "axis-line", x1: 160, x2: 160, y1: y(2), y2: y(-6) }));
+    [2, 0, -2, -4, -6].forEach(function (value) {
+      svg.appendChild(el("line", { "class": "tick-line", x1: 156, x2: 160, y1: y(value), y2: y(value) }));
+      svg.appendChild(el("text", {
+        "class": "tick-label", x: 152, y: y(value) + 4, "text-anchor": "end"
+      }, value + "%"));
+    });
+    svg.appendChild(el("text", { "class": "axis-title", x: 152, y: y(2) - 14 }, "week-over-week change"));
+    svg.appendChild(el("line", { "class": "zero-line", x1: 160, x2: 690, y1: y(0), y2: y(0) }));
+
+    changes.forEach(function (change, index) {
+      var left = 180 + index * slot + (slot - barWidth) / 2;
+      var top = change.pct_change >= 0 ? y(change.pct_change) : y(0);
+      svg.appendChild(el("rect", {
+        "class": "mark", x: left, y: top, width: barWidth,
+        height: Math.max(1, Math.abs(y(change.pct_change) - y(0)))
+      }));
+      svg.appendChild(el("text", {
+        "class": "tick-label", x: left + barWidth / 2, y: y(change.pct_change) + 14, "text-anchor": "middle"
+      }, change.pct_change.toFixed(1)));
+      svg.appendChild(el("text", {
+        "class": "tick-label", x: left + barWidth / 2, y: y(0) - 8, "text-anchor": "middle"
+      }, shortWeek(change.week)));
+    });
+  }());
+}());
+</script>
+
+</body>
+</html>
