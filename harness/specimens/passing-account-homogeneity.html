@@ -76,6 +76,7 @@
   {
     "alternative_id": "a1",
     "observation_unit": "raw_row",
+    "source_table": "accounts_snapshot",
     "transformation": "identity",
     "channels": {"region": "x", "monthly_revenue": "y"},
     "question": "How far apart are the individual accounts inside each region?"
@@ -99,6 +100,7 @@
   {
     "alternative_id": "a2",
     "observation_unit": "rank_position",
+    "source_table": "support_minutes",
     "transformation": "rank",
     "transformation_note": "accounts ordered by support minutes, descending; mean and median drawn as reference lines",
     "channels": {"account_id": "order", "minutes": "x"},
@@ -123,6 +125,7 @@
   {
     "alternative_id": "a3",
     "observation_unit": "group_aggregate",
+    "source_table": "accounts_snapshot",
     "transformation": "aggregate",
     "transformation_note": "arithmetic mean of monthly_revenue per region",
     "channels": {"region": "x", "mean_monthly_revenue": "y"},
@@ -141,10 +144,17 @@
   adding an observation the reader cannot already see in view 1 at this sample size.
 </aside>
 
-<p class="unrun-checks">Checks that could not run: no browser, screenshot, or rendering tool was available
-  in the environment that produced this file, so the rendered pixels were never inspected. The geometry
-  was verified by reading the emitted markup and by recomputing every plotted value from the inlined
-  tables; legibility at small viewport widths and colour rendering on a real display remain unverified.</p>
+<p class="unrun-checks">What was measured: the file was rendered in a browser at a 1440px viewport and its
+  three views — 27 data marks — were measured from the live document, not read from the markup. Each declared
+  observation unit was checked against the marks actually drawn, each position channel against the distinct
+  values its variable takes in the inlined tables, the ranked view against document order, every mark against
+  its frame, and every label against a 10px floor and against every other label. No failure was found. Two
+  collisions that this check did find, in an earlier revision, were repaired as geometry.</p>
+<p class="unrun-checks">What could not be measured: <code>mean_monthly_revenue</code> in view 3 is derived rather
+  than a column of <code>accounts_snapshot</code>, so the positions it realizes are unchecked, not verified. The
+  check reads geometry, so it says nothing about whether the colours are distinguishable, whether the type is
+  right, or how the file behaves at other viewport widths or in print. Those belong to Justesse and to a human
+  who opens the file.</p>
 
 <script type="application/json" id="dataset">
 {
@@ -259,7 +269,8 @@
       var index = seen[account.region] = (seen[account.region] || 0) + 1;
       var offset = ((index - 1) % 4 - 1.5) * 16;
       svg.appendChild(el("circle", {
-        "class": "mark-open", cx: columnX[account.region] + offset, cy: y(account.monthly_revenue), r: 4.5
+        "class": "mark-open", "data-mark": account.account_id,
+        cx: columnX[account.region] + offset, cy: y(account.monthly_revenue), r: 4.5
       }));
     });
   }());
@@ -274,7 +285,7 @@
     var x = linear([0, 450], [baseline, 700]);
     var barHeight = 20;
     var gap = 8;
-    var top = 46;
+    var top = 56;
 
     [0, 100, 200, 300, 400].forEach(function (value) {
       svg.appendChild(el("line", {
@@ -284,7 +295,7 @@
         "class": "tick-label", x: x(value), y: top - 14, "text-anchor": "middle"
       }, value));
     });
-    svg.appendChild(el("text", { "class": "axis-title", x: baseline, y: 22 }, "support minutes"));
+    svg.appendChild(el("text", { "class": "axis-title", x: baseline, y: 14 }, "support minutes"));
 
     accounts.forEach(function (account, index) {
       var y = top + index * (barHeight + gap);
@@ -292,7 +303,8 @@
         "class": "tick-label", x: baseline - 10, y: y + barHeight - 6, "text-anchor": "end"
       }, account.account_id));
       svg.appendChild(el("rect", {
-        "class": "mark", x: baseline, y: y, width: Math.max(1, x(account.minutes) - baseline), height: barHeight
+        "class": "mark", "data-mark": account.account_id,
+        x: baseline, y: y, width: Math.max(1, x(account.minutes) - baseline), height: barHeight
       }));
       svg.appendChild(el("text", {
         "class": "tick-label", x: x(account.minutes) + 6, y: y + barHeight - 6
@@ -300,13 +312,17 @@
     });
 
     var bottom = top + accounts.length * (barHeight + gap) + 6;
-    [["mean", mean(values)], ["median", median(values)]].forEach(function (pair) {
+    var references = [["mean", mean(values)], ["median", median(values)]]
+      .sort(function (a, b) { return a[1] - b[1]; });
+    references.forEach(function (pair, index) {
       var label = pair[0], value = pair[1];
+      var outward = index === 0 ? "end" : "start";
       svg.appendChild(el("line", {
         "class": "reference-line", x1: x(value), x2: x(value), y1: top - 8, y2: bottom
       }));
       svg.appendChild(el("text", {
-        "class": "reference-label", x: x(value), y: bottom + 14, "text-anchor": "middle"
+        "class": "reference-label", x: x(value) + (index === 0 ? -6 : 6),
+        y: bottom + 14, "text-anchor": outward
       }, label + " " + value));
     });
   }());
@@ -328,7 +344,8 @@
       var centre = mean(byRegion[region]);
       var x = 170 + index * 260;
       svg.appendChild(el("rect", {
-        "class": "mark", x: x, y: y(centre), width: 110, height: y(0) - y(centre)
+        "class": "mark", "data-mark": region,
+        x: x, y: y(centre), width: 110, height: y(0) - y(centre)
       }));
       svg.appendChild(el("text", {
         "class": "reference-label", x: x + 55, y: y(centre) - 8, "text-anchor": "middle"

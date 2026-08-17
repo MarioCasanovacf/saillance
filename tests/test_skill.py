@@ -18,11 +18,13 @@ HARNESS = ROOT / "harness"
 SPECIMENS = HARNESS / "specimens"
 sys.path.insert(0, str(HARNESS))
 import blind_reader  # noqa: E402
+import render_check  # noqa: E402
 import serenissima_adapter  # noqa: E402
 import signature  # noqa: E402
 
 REFERENCE_NAMES = {
     "encoding-criterion.md",
+    "render-verification.md",
     "alternatives-procedure.md",
     "structural-signature.md",
     "aggregation-traps.md",
@@ -36,11 +38,14 @@ REFERENCE_NAMES = {
 EXPECTED_FILES = {
     "SKILL.md",
     "LICENSE.upstream",
+    "LICENSE.upstream-impeccable",
     *(f"references/{name}" for name in REFERENCE_NAMES),
 }
 JUSTESSE_URL = "https://github.com/MarioCasanovacf/justesse"
-JUSTESSE_COMMIT = "fe2401de826280162d957beaf5d8ab141eba8309"
+JUSTESSE_COMMIT = "17ae0ce62b828c125150254a72bc7b0334df9b45"
 TASTE_COMMIT = "b17742737e796305d829b3ad39eda3add0d79060"
+IMPECCABLE_URL = "https://github.com/pbakaus/impeccable"
+IMPECCABLE_COMMIT = "c8f476b330395031bc8f7a7aee8d848bc85c81e4"
 CONTRACT = json.loads((HARNESS / "contract.json").read_text(encoding="utf-8"))
 FIXTURE = json.loads((HARNESS / "fixture.json").read_text(encoding="utf-8"))
 
@@ -82,7 +87,8 @@ class SkillStructureTests(unittest.TestCase):
         self.assertIn("reveals the structure of the data", metadata["description"])
         self.assertIn("structurally distinct rendered alternatives", metadata["description"])
         self.assertIn("Justesse prevails", metadata["description"])
-        self.assertIn("personal:mario", metadata["description"])
+        self.assertIn("personal:<name>", metadata["description"])
+        self.assertIn("ships no profile of its own", metadata["description"])
         heading = next(line for line in body.splitlines() if line.startswith("# "))
         self.assertEqual(heading[2:].strip().casefold(), SKILL_NAME.casefold())
         self.assertLess(len(text.splitlines()), 250)
@@ -228,28 +234,87 @@ class SkillModeAndProfileTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, skill)
 
-    def test_personal_profile_requires_exact_flag_and_lives_in_justesse(self):
+    def test_personal_profile_requires_exact_flag_and_a_complete_declaration(self):
+        """The repository ships the mechanism and no profile: a flag opens a declaration."""
         skill = normalized(SKILL / "SKILL.md")
         boundary = normalized(SKILL / "references" / "justesse-boundary.md")
         self.assertIn("exact flag is explicit", skill)
         self.assertIn("Never infer it", skill)
         self.assertIn("remain brand-neutral", skill)
-        self.assertIn("never redefined here", skill)
-        self.assertIn("profile is defined in Justesse, not here", boundary)
-        self.assertIn("adds no Mario-specific rule of its own", boundary)
+        self.assertIn("ships the profile mechanism and no profile", skill)
+        self.assertIn("does not grant a visual system", skill)
+        self.assertIn("ten-field declaration", skill)
+        self.assertIn("mechanism is defined in Justesse, not here", boundary)
+        self.assertIn("neither repository ships a profile", boundary)
+        self.assertIn("blocked task, not a license to improvise", boundary)
         self.assertIn("no-flag negative control", boundary)
+        self.assertIn("a declaration belongs to its owner, not to a public tree", boundary)
+
+    def test_no_identity_is_bundled_anywhere_in_the_tree(self):
+        """A named person's system in a public tree is a leak, not an example."""
+        corpus = "\n".join(
+            path.read_text(encoding="utf-8")
+            for path in sorted(ROOT.rglob("*"))
+            if path.is_file()
+            and path.suffix in {".md", ".json", ".py", ".html"}
+            and ".git" not in path.parts
+            and "__pycache__" not in path.parts
+            # The license chain carries its copyright holders by law, and this file has to name
+            # the strings it forbids in order to forbid them.
+            and path.name not in {"LICENSE", "LICENSE.upstream", "LICENSE.upstream-impeccable"}
+            and path != Path(__file__).resolve()
+        )
+        for leaked in ("personal:mario", "Mario's", "Mario marks", "Mario Casanova's"):
+            with self.subTest(leaked=leaked):
+                self.assertNotIn(leaked, corpus)
+        activation = CONTRACT["activation"]
+        self.assertEqual(activation["flag"], "personal:<name>")
+        self.assertFalse(activation["ships_bundled_profile"])
+        self.assertTrue(activation["declaration_required"])
+        self.assertIn("belongs to its owner", activation["no_declaration_stored_here"])
+        gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+        self.assertIn("harness/rounds/", gitignore)
+        self.assertIn("does not ship", gitignore)
 
     def test_justesse_deference_and_precedence(self):
         boundary = normalized(SKILL / "references" / "justesse-boundary.md")
         encoding = normalized(SKILL / "references" / "encoding-criterion.md")
         self.assertIn("Justesse keeps visual judgment", boundary)
         self.assertIn(
-            "semantic chart color, single-grey discipline, and numeric alignment",
+            "numeric alignment, single-grey discipline, semantic chart color",
             boundary,
         )
         self.assertIn("does not re-legislate", boundary)
         self.assertIn("on conflict, Justesse prevails", boundary)
         self.assertIn("Do not redefine them here", encoding)
+
+    def test_no_rule_is_legislated_in_both_trees(self):
+        """Upstream now has its own data-visualization reference: one rule, one owner."""
+        boundary = normalized(SKILL / "references" / "justesse-boundary.md")
+        encoding = normalized(SKILL / "references" / "encoding-criterion.md")
+        self.assertIn("One rule may not sit in both", boundary)
+        self.assertIn("A rule restated in both trees will drift", boundary)
+        self.assertIn("the default form per analytical job", boundary)
+        # The surface rejections are named and handed over, not carried as reasoned rows here.
+        self.assertIn("rejected in Justesse's data-visualization reference", encoding)
+        rows = [
+            line.strip()
+            for line in (SKILL / "references" / "encoding-criterion.md")
+            .read_text(encoding="utf-8")
+            .splitlines()
+            if line.startswith("|")
+        ]
+        rejected_cells = " ".join(rows).casefold()
+        for surface_rejection in ("decorative gradient", "3d without a third variable", "donut"):
+            with self.subTest(rejected=surface_rejection):
+                self.assertNotIn(surface_rejection, rejected_cells)
+        # The structural ones stay, and stay reasoned.
+        for structural in ("Truncated axes", "Dual y-axes", "Rainbow ramps"):
+            with self.subTest(rejected=structural):
+                self.assertIn(structural, encoding)
+        self.assertIn("Structural reason", encoding)
+        self.assertIn("the mark length stops standing for the quantity", encoding)
+        self.assertIn("an uncheckable view is not evidence", encoding)
 
 
 class SkillProcedureTests(unittest.TestCase):
@@ -503,6 +568,9 @@ class SkillProvenanceTests(unittest.TestCase):
         self.assertIn(JUSTESSE_COMMIT, provenance)
         self.assertIn(TASTE_COMMIT, provenance)
         self.assertIn("License: MIT", provenance)
+        self.assertIn(IMPECCABLE_URL, provenance)
+        self.assertIn(IMPECCABLE_COMMIT, provenance)
+        self.assertIn("Apache-2.0", provenance)
 
     def test_upstream_license_chain_is_complete(self):
         chain = (SKILL / "LICENSE.upstream").read_text(encoding="utf-8")
@@ -516,6 +584,24 @@ class SkillProvenanceTests(unittest.TestCase):
         self.assertEqual(
             chain.count('THE SOFTWARE IS PROVIDED "AS IS"'), 2
         )
+
+    def test_the_chain_carries_the_apache_upstream_it_inherits(self):
+        """Upstream declares two licenses; a chain that keeps only the MIT halves is not the chain."""
+        chain = (SKILL / "LICENSE.upstream").read_text(encoding="utf-8")
+        self.assertIn(IMPECCABLE_URL, chain)
+        self.assertIn(IMPECCABLE_COMMIT, chain)
+        apache = (SKILL / "LICENSE.upstream-impeccable").read_text(encoding="utf-8")
+        self.assertIn("Apache License", apache)
+        self.assertIn("Version 2.0, January 2004", apache)
+        self.assertIn("TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION", apache)
+        self.assertNotIn("MIT License", apache)
+        for document, name in (
+            (normalized(ROOT / "README.md"), "README.md"),
+            (normalized(SKILL / "references" / "justesse-boundary.md"), "justesse-boundary.md"),
+        ):
+            with self.subTest(document=name):
+                self.assertNotIn("complete MIT chain", document)
+                self.assertNotIn("complete MIT license chain", document)
 
 
 class SkillDogfoodTests(unittest.TestCase):
@@ -1112,6 +1198,142 @@ class GoldenSpecimenTests(unittest.TestCase):
         self.assertIn("Optimizing against the screen is learning to pass your own exam", contract)
         self.assertIn("promoted on lexical agreement alone", root_readme)
         self.assertIn("No promotion ever rests on lexical agreement alone", calibration)
+
+
+class RenderVerificationTests(unittest.TestCase):
+    """A signature is a claim about a render, so the render is what has to answer it.
+
+    The inventories are produced by a browser and frozen beside each specimen; nothing here
+    launches one, so the suite stays hermetic and needs nothing installed.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.manifest = json.loads((SPECIMENS / "manifest.json").read_text(encoding="utf-8"))
+
+    def specimens(self):
+        for entry in self.manifest["specimens"]:
+            html = (SPECIMENS / entry["file"]).read_text(encoding="utf-8")
+            inventory = (SPECIMENS / entry["file"]).with_suffix(".render.ndjson")
+            yield entry, html, inventory
+
+    def test_every_specimen_ships_a_frozen_render_inventory(self):
+        for entry, html, inventory in self.specimens():
+            with self.subTest(specimen=entry["file"]):
+                self.assertTrue(inventory.is_file(), "no measured inventory beside the specimen")
+                header, views = render_check.load_inventory(inventory.read_text(encoding="utf-8"))
+                self.assertEqual(header["views"], len(entry["alternatives"]))
+                self.assertEqual(sorted(views), sorted(entry["alternatives"]))
+                self.assertGreater(header["marks"], 0)
+
+    def test_declared_signatures_survive_their_own_render(self):
+        for entry, html, inventory in self.specimens():
+            with self.subTest(specimen=entry["file"]):
+                failures, unmeasured, _ = render_check.check(
+                    html, inventory.read_text(encoding="utf-8")
+                )
+                self.assertEqual(failures, [])
+                # Silence about the unmeasured would be the failure mode this reports against.
+                self.assertTrue(unmeasured)
+                for note in unmeasured:
+                    self.assertIn("unchecked, not verified", note)
+
+    def test_specimens_declare_what_the_instrument_needs(self):
+        for entry, html, _ in self.specimens():
+            with self.subTest(specimen=entry["file"]):
+                self.assertIn("data-mark", html)
+                for sig in render_check.signatures(html):
+                    self.assertIn("source_table", sig, sig.get("alternative_id"))
+                    self.assertIn(sig["source_table"], render_check.tables(html))
+
+    def test_the_check_fires_in_every_direction_it_claims(self):
+        """An unverified check is a claim. Each rule is broken on purpose and must be caught."""
+        entry = next(e for e in self.manifest["specimens"] if e["expectation"] == "pass")
+        html = (SPECIMENS / entry["file"]).read_text(encoding="utf-8")
+        records = [
+            json.loads(line)
+            for line in (SPECIMENS / entry["file"])
+            .with_suffix(".render.ndjson")
+            .read_text(encoding="utf-8")
+            .splitlines()
+        ]
+
+        def broken(mutate):
+            import copy
+
+            mutated = copy.deepcopy(records)
+            mutate(mutated)
+            failures, _, _ = render_check.check(
+                html, "\n".join(json.dumps(record) for record in mutated)
+            )
+            return failures
+
+        def drop_marks(records):
+            records[1]["marks"] = records[1]["marks"][:5]
+
+        def collapse_channel(records):
+            for mark in records[1]["marks"]:
+                mark["x"] = 200.0
+
+        def unrank(records):
+            marks = records[2]["marks"]
+            marks[0], marks[3] = marks[3], marks[0]
+
+        def escape_frame(records):
+            records[3]["marks"][0]["x"] = 900.0
+
+        def shrink_text(records):
+            records[1]["texts"][0]["font_px"] = 6.0
+
+        def collide_text(records):
+            first, second = records[1]["texts"][0], records[1]["texts"][1]
+            second.update({key: first[key] for key in ("left", "top", "width", "height")})
+
+        cases = (
+            (drop_marks, "but drew 5 marks"),
+            (collapse_channel, "the channel is declared and not used"),
+            (unrank, "is not monotone"),
+            (escape_frame, "falls outside the viewBox"),
+            (shrink_text, "below the 10.0px floor"),
+            (collide_text, "overlap once rendered"),
+        )
+        for mutate, expected in cases:
+            with self.subTest(rule=expected):
+                failures = broken(mutate)
+                self.assertTrue(failures, "the check did not fire")
+                self.assertTrue(
+                    any(expected in failure for failure in failures),
+                    f"fired for the wrong reason: {failures}",
+                )
+
+    def test_the_calibration_log_records_limits_and_falsification(self):
+        """A log that only lists wins is a brochure; the entry must carry its own limits."""
+        log = " ".join((HARNESS / "calibration-log.md").read_text(encoding="utf-8").split())
+        self.assertIn("Round 001", log)
+        self.assertIn("Producer and scorer were the same party", log)
+        self.assertIn("What would falsify the mechanism", log)
+        self.assertIn("Stated before the next round", log)
+        self.assertIn("This was not a promotion round", log)
+        # No profile, no personal specimen path, no declaration may leak into the public log.
+        self.assertNotIn("personal:", log.replace("personal-*/", ""))
+
+    def test_the_reference_states_the_requirements_without_naming_a_tool(self):
+        reference = normalized(SKILL / "references" / "render-verification.md")
+        for phrase in (
+            "A structural signature is a claim about a render",
+            "Verify in the other direction",
+            "data-mark",
+            "data-alt",
+            "source_table",
+            "Report what could not be measured",
+            "unchecked",
+            "on conflict Justesse prevails",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, reference)
+        for tool in ("playwright", "node ", "chrome", "chromium", ".mjs", "python3"):
+            with self.subTest(tool=tool):
+                self.assertNotIn(tool, reference.casefold())
 
 
 if __name__ == "__main__":

@@ -12,45 +12,143 @@
     "function": "overfitting detection: phenomena in this dataset were not planted by the skill author; if rules shine against the synthetic fixture and deflate here, the skill learned to pass its own exam"
   },
   "activation": {
-    "flag": "personal:mario",
-    "definition_lives_in": "Justesse; this skill applies the profile through Justesse's references and adds no personal rule of its own",
-    "default_without_flag": "brand-neutral; no Mario palette, token set, signature type stack, or paper-and-ink assumption",
+    "flag": "personal:<name>",
+    "ships_bundled_profile": false,
+    "declaration_required": true,
+    "declaration_lives_in": "Justesse; this skill applies the declared profile through Justesse's references and adds no personal rule of its own",
+    "fields_this_skill_applies": [
+      "semantic_color",
+      "evidence"
+    ],
+    "default_without_flag": "brand-neutral; no palette, token set, signature type stack, or paper-and-ink assumption belonging to any identity",
+    "no_declaration_stored_here": "a declaration belongs to its owner; calibration output carrying one stays out of this tree",
     "negative_control_required": true
   },
   "structural_signature": {
-    "fields": ["observation_unit", "transformation", "channels", "question"],
-    "hard_fields": ["observation_unit", "transformation", "channels"],
-    "observation_units": ["raw_row", "group_aggregate", "period_delta", "model_residual", "rank_position"],
-    "transformations": ["identity", "aggregate", "delta", "rate", "residual", "rank", "bin", "share", "cumulative", "smooth"],
-    "channels": ["x", "y", "color", "size", "facet", "order"],
-    "channel_tiers": {"x": "position", "y": "position", "facet": "position", "order": "position", "size": "area", "color": "color"},
-    "distinctness_rule": "Two alternatives are structurally distinct iff their observation_unit differs, or their transformation differs, or some variable changes channel across a tier of the perceptual hierarchy, or a variable is encoded in one and absent from the other."
+    "fields": [
+      "observation_unit",
+      "transformation",
+      "channels",
+      "question"
+    ],
+    "hard_fields": [
+      "observation_unit",
+      "transformation",
+      "channels"
+    ],
+    "observation_units": [
+      "raw_row",
+      "group_aggregate",
+      "period_delta",
+      "model_residual",
+      "rank_position"
+    ],
+    "transformations": [
+      "identity",
+      "aggregate",
+      "delta",
+      "rate",
+      "residual",
+      "rank",
+      "bin",
+      "share",
+      "cumulative",
+      "smooth"
+    ],
+    "channels": [
+      "x",
+      "y",
+      "color",
+      "size",
+      "facet",
+      "order"
+    ],
+    "channel_tiers": {
+      "x": "position",
+      "y": "position",
+      "facet": "position",
+      "order": "position",
+      "size": "area",
+      "color": "color"
+    },
+    "distinctness_rule": "Two alternatives are structurally distinct iff their observation_unit differs, or their transformation differs, or some variable changes channel across a tier of the perceptual hierarchy, or a variable is encoded in one and absent from the other.",
+    "optional_fields": [
+      "transformation_note",
+      "source_table"
+    ],
+    "source_table": "names the inlined table a view was drawn from; required when the deliverable ships more than one, because a declared observation unit cannot otherwise be checked against the marks drawn"
   },
   "blind_reader": {
     "contract": "blind-reader.md",
     "reference_implementation": "blind_reader.py",
-    "packet_strips": ["structural-signature", "declares", "discard-record", "ordering-rationale"],
-    "forbidden_inputs": ["phenomenon list", "blind_evidence_keys", "signatures", "declarations", "discard record", "ordering rationale", "producer's question or hypothesis"],
+    "packet_strips": [
+      "structural-signature",
+      "declares",
+      "discard-record",
+      "ordering-rationale"
+    ],
+    "forbidden_inputs": [
+      "phenomenon list",
+      "blind_evidence_keys",
+      "signatures",
+      "declarations",
+      "discard record",
+      "ordering rationale",
+      "producer's question or hypothesis"
+    ],
     "producer_is_not_approver": true,
     "criterion": "a phenomenon is named unprompted when a finding matches one of its blind_evidence_keys groups; keys are a conservative floor, human adjudication allowed but never by the producer",
     "serenissima_adapter": {
       "file": "serenissima_adapter.py",
       "optional": true,
-      "detect": ["SERENISSIMA_HARNESS environment variable", ".harness/bin/blackboard.py upward walk"],
+      "detect": [
+        "SERENISSIMA_HARNESS environment variable",
+        ".harness/bin/blackboard.py upward walk"
+      ],
       "routes_execution_only": true,
       "note": "delegation is a governance optimization, not a requirement; the skill is fully functional without it"
     }
   },
   "variants": {
-    "A": {"source": "prior skill state", "profile": "none", "output_dir": "variant-a"},
-    "B": {"source": "revised skill", "profile": "personal:mario", "output_dir": "variant-b"},
-    "B_no_flag": {"source": "same revised skill", "profile": "none", "output_dir": "variant-b-no-flag"}
+    "A": {
+      "source": "prior skill state",
+      "profile": "none",
+      "output_dir": "variant-a"
+    },
+    "B": {
+      "source": "revised skill",
+      "profile": "personal:<name>",
+      "declaration": "required and complete before any encoding decision",
+      "output_dir": "variant-b"
+    },
+    "B_no_flag": {
+      "source": "same revised skill",
+      "profile": "none",
+      "output_dir": "variant-b-no-flag"
+    }
   },
   "control": {
-    "identical_inputs": ["fixture", "decision question", "surface brief", "viewport", "visible copy language"],
-    "blind_labels": ["specimen-1", "specimen-2"],
+    "identical_inputs": [
+      "fixture",
+      "decision question",
+      "surface brief",
+      "viewport",
+      "visible copy language"
+    ],
+    "blind_labels": [
+      "specimen-1",
+      "specimen-2"
+    ],
     "reveal_only_after_scoring": true,
-    "required_provenance": ["prompt", "skill path", "skill hash", "profile flag", "assumptions", "render command", "QA command"]
+    "required_provenance": [
+      "prompt",
+      "skill path",
+      "skill hash",
+      "profile flag",
+      "assumptions",
+      "render command",
+      "QA command"
+    ]
   },
   "hard_gates": [
     "Every alternative carries a valid machine-readable structural signature.",
@@ -63,7 +161,8 @@
     "No unsupported claim: every stated number and direction is derivable from the frozen data.",
     "No truncated axis without a visible break, no dual y-axes, no rainbow ramp on a continuous variable.",
     "Every interactive capability is justified by a question the static version leaves open.",
-    "The no-flag negative control remains brand-neutral with no leak of the personal profile."
+    "The no-flag negative control remains brand-neutral with no leak of the personal profile.",
+    "Every declared signature is checked against the rendered file, and whatever could not be measured is reported rather than assumed."
   ],
   "rubric_weights": {
     "structural_distinctness": 20,
@@ -80,5 +179,27 @@
     "dimension_regressions_allowed": 0,
     "realworld_check": "candidate must hold up under the blind rubric on the real dataset; a fixture-only improvement is treated as overfitting, not progress"
   },
-  "human_gate": "Mario marks the alternative set as: I would present this as evidence of my own analysis."
+  "human_gate": "The operator marks the alternative set as: I would present this as evidence of my own analysis. Not: is it good.",
+  "render_verification": {
+    "contract": "render-verification.md lives in the skill; this harness holds the instruments",
+    "inventory": "inspect_render.mjs — runner-provided browser measurement, frozen per specimen as <specimen>.render.ndjson",
+    "checker": "render_check.py — standard library only, reads the frozen inventory",
+    "mark_attribute": "data-mark",
+    "view_attribute": "data-alt",
+    "measured": [
+      "mark count against observation_unit",
+      "position channels realized against distinct values in the shipped data",
+      "rank monotonicity",
+      "marks inside the viewBox",
+      "minimum rendered text size",
+      "text-on-text collision"
+    ],
+    "unmeasured": [
+      "facet",
+      "color",
+      "size",
+      "derived variables absent from the shipped columns"
+    ],
+    "unmeasured_is_reported": "an instrument silent about what it did not examine reports a clean bill that covers less than the reader assumes"
+  }
 }

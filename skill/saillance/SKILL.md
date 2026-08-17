@@ -1,6 +1,6 @@
 ---
 name: saillance
-description: Choose, design, implement, or review data-visualization encodings so a chart reveals the structure of the data instead of merely looking finished. Use when an analysis, argument, metric comparison, distribution, relationship, time series, or dataset must become visual evidence; when a hypothesis needs views that could refute it; when an existing chart may be the wrong chart despite clean styling; or when interaction, animation, or render-tier choices need justification. Produces two or three structurally distinct rendered alternatives by default. Sister skill of Justesse; on conflict over the visual surface, Justesse prevails. Apply Mario Casanova's personal system only when the exact personal:mario flag is explicit; without it, remain brand-neutral.
+description: Choose, design, implement, or review data-visualization encodings so a chart reveals the structure of the data instead of merely looking finished. Use when an analysis, argument, metric comparison, distribution, relationship, time series, or dataset must become visual evidence; when a hypothesis needs views that could refute it; when an existing chart may be the wrong chart despite clean styling; or when interaction, animation, or render-tier choices need justification. Produces two or three structurally distinct rendered alternatives by default. Sister skill of Justesse; on conflict over the visual surface, Justesse prevails. Apply a named personal profile only when the exact personal:<name> flag is explicit and its declaration is complete; this skill ships no profile of its own and stays brand-neutral without one.
 ---
 
 # Saillance
@@ -71,10 +71,13 @@ focused question.
 | Single-view commission | One chart, with the internal comparison still run and the discard record delivered | [alternatives-procedure.md](references/alternatives-procedure.md) |
 | Interaction escalation | Justify or reject interaction, animation, and render tier for a view under real volume | [engine-and-interaction.md](references/engine-and-interaction.md) |
 
-After the mode, set the profile separately. Activate `personal:mario` only when that exact flag is
-explicit in the request or project instructions. Never infer it from a person's name, an artifact
-type, or this skill's availability. Without the flag, remain brand-neutral. With the flag, the
-personal system is applied through Justesse's references, never redefined here; see
+After the mode, set the profile separately. This skill ships the profile mechanism and no profile.
+Activate `personal:<name>` only when that exact flag is explicit in the request or project
+instructions. Never infer it from a person's name, an artifact type, or this skill's availability.
+Without the flag, remain brand-neutral. An active flag does not grant a visual system: it opens
+Justesse's ten-field declaration, which must be complete and concrete before any encoding decision
+is made under the profile, and no unanswered field may be filled by inference, by another profile,
+or by this repository's own examples and fixtures. See
 [justesse-boundary.md](references/justesse-boundary.md).
 
 ## Core workflow
@@ -94,8 +97,12 @@ personal system is applied through Justesse's references, never redefined here; 
 5. **Self-check the set.** If two alternatives share the same hard-field tuple, or no alternative
    activates the minimal channel a present phenomenon requires, the set fails and the skill must
    say so itself before delivering.
-6. **Render everything.** No alternative is described in the abstract. All views ship in one
-   self-contained HTML file per [delivery-contract.md](references/delivery-contract.md).
+6. **Render everything, then measure the render.** No alternative is described in the abstract.
+   All views ship in one self-contained HTML file per
+   [delivery-contract.md](references/delivery-contract.md). Then check each signature against the
+   file it describes, per [render-verification.md](references/render-verification.md): a signature
+   verified only against itself proves the producer was consistent, not that the view shows what it
+   claims. Where no inspection tool exists, say which checks could not run.
 7. **Order and declare.** Order alternatives from greater to lesser informative power with respect
    to the question, and say so openly. Attach the discard record for any familiar form chosen.
 8. **Hand the surface to Justesse.** Palette, typography, density, materiality, and the final
@@ -108,7 +115,8 @@ Load only what the active mode needs; every reference is directly linked here.
 
 - Always read [encoding-criterion.md](references/encoding-criterion.md),
   [structural-signature.md](references/structural-signature.md),
-  [delivery-contract.md](references/delivery-contract.md), and
+  [delivery-contract.md](references/delivery-contract.md),
+  [render-verification.md](references/render-verification.md), and
   [justesse-boundary.md](references/justesse-boundary.md).
 - Read [alternatives-procedure.md](references/alternatives-procedure.md) for the default mode,
   hypothesis interrogation, and single-view commissions.
@@ -138,5 +146,6 @@ when it does not, say which checks could not run instead of claiming them.
 
 Deliver the rendered alternatives in one self-contained HTML file with embedded structural
 signatures, the per-view declarations, the ordering rationale, the discard record where a familiar
-form was chosen, and any checks that could not run. For a review-only request, report the
+form was chosen, the result of checking each signature against the render, and any checks that
+could not run. For a review-only request, report the
 encoding–structure diagnosis without mutating the project unless asked.

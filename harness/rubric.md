@@ -23,5 +23,5 @@ in the skill's calibration reference.
 Promote B only when all hard gates pass, its total exceeds A by at least 15 points, no dimension
 scores lower than its A counterpart, the candidate holds up under this rubric on the real dataset,
 and the no-flag negative control remains brand-neutral. Automated evaluation leaves the final
-human gate pending until Mario explicitly says he would present the set as evidence of his own
-analysis.
+human gate pending until the operator explicitly says they would present the set as evidence of
+their own analysis.

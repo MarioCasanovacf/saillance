@@ -73,6 +73,7 @@
   {
     "alternative_id": "b1",
     "observation_unit": "group_aggregate",
+    "source_table": "weekly_aggregate",
     "transformation": "aggregate",
     "transformation_note": "customer-weighted mean of avg_revenue_per_customer across all segments, per ISO week",
     "channels": {"week": "x", "avg_revenue_per_customer": "y"},
@@ -97,6 +98,7 @@
   {
     "alternative_id": "b2",
     "observation_unit": "period_delta",
+    "source_table": "weekly_aggregate",
     "transformation": "rate",
     "transformation_note": "percentage change of the weekly customer-weighted mean against the previous week",
     "channels": {"week": "x", "pct_change": "y"},
@@ -112,8 +114,15 @@
   segment. The familiar single-series form is the honest answer to the question as asked.
 </aside>
 
-<p class="unrun-checks">Checks that could not run: no browser, screenshot, or rendering tool was available
-  in the environment that produced this file, so the rendered pixels were never inspected.</p>
+<p class="unrun-checks">What was measured: the file was rendered in a browser at a 1440px viewport and its
+  two views — 15 data marks — were measured from the live document. Both declarations survive their own render:
+  the marks match the declared units, the position channels realize the variation the data holds, nothing leaves
+  its frame, and no label collides or falls below the 10px floor. That is the instructive part. This specimen is
+  a correct render of an inadequate study; measuring the geometry cannot detect that the phenomenon in these
+  tables was never revealed, which is why the signature-set gate exists separately.</p>
+<p class="unrun-checks">What could not be measured: <code>pct_change</code> in view 2 is derived rather than a
+  column of <code>weekly_aggregate</code>, so the positions it realizes are unchecked, not verified. Colour,
+  type, and behaviour at other viewport widths were not examined.</p>
 
 <script type="application/json" id="dataset">
 {
@@ -184,7 +193,8 @@
 
     weekly.forEach(function (week, index) {
       svg.appendChild(el("circle", {
-        "class": "mark", cx: x(index), cy: y(week.avg_revenue_per_customer), r: 3.5
+        "class": "mark", "data-mark": week.week,
+        cx: x(index), cy: y(week.avg_revenue_per_customer), r: 3.5
       }));
       svg.appendChild(el("text", {
         "class": "tick-label", x: x(index), y: 266, "text-anchor": "middle"
@@ -227,7 +237,8 @@
       var left = 180 + index * slot + (slot - barWidth) / 2;
       var top = change.pct_change >= 0 ? y(change.pct_change) : y(0);
       svg.appendChild(el("rect", {
-        "class": "mark", x: left, y: top, width: barWidth,
+        "class": "mark", "data-mark": change.week,
+        x: left, y: top, width: barWidth,
         height: Math.max(1, Math.abs(y(change.pct_change) - y(0)))
       }));
       svg.appendChild(el("text", {

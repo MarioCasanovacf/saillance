@@ -4,3 +4,12 @@ __pycache__/
 .venv/
 venv/
 .env
+# A trailing slash would not match this: the runner's browser toolchain is reached by symlink.
+node_modules
+
+# Calibration output produced under a `personal:<name>` flag. A flagged round renders a specific
+# person's declared palette, type stack, and voice in full, which is exactly what this repository
+# does not ship. Keep those rounds local; a declaration belongs to its owner, not to a public tree.
+# The two golden specimens under harness/specimens/ are tracked on purpose: they carry no profile.
+harness/rounds/
+harness/specimens/personal-*/

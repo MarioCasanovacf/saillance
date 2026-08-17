@@ -61,6 +61,20 @@ The specimens carry no interpretive annotation on the figures: labels are limite
 values, and marked reference statistics. An on-figure sentence naming the finding would prompt the
 blind reader, and a prompted reading is void by contract.
 
+## Measuring the render
+
+Each specimen ships a `.render.ndjson` beside it: the inventory a browser produced from the file at
+a 1440px viewport — 3 views and 27 marks for the passing specimen, 2 views and 15 marks for the
+negative one. Regenerate it with `inspect_render.mjs` and check it with `render_check.py`; both
+commands are in [`../README.md`](../README.md).
+
+The pair is what makes the instrument testable. Both specimens survive their own render, and the
+negative one survives it while still failing the study — a correct drawing of an inadequate set,
+which is precisely the case a geometry check cannot catch and the signature-set gate can. The
+checker was also confirmed to fire in the failing direction, by mutating the frozen inventories
+into dropped marks, a collapsed channel, a broken rank, a mark outside the frame, text below the
+legibility floor, and text on text; those mutations live in the test suite rather than on disk.
+
 ## The findings files are fixtures
 
 `passing-findings-named.json`, `passing-findings-surface.json`, and

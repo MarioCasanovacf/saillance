@@ -26,7 +26,7 @@ asymmetry wherever the harness is described.
 
 1. Freeze the fixture, the question, and the surface brief.
 2. Produce baseline A from the prior skill state; candidate B from the revised skill; and
-   B-no-flag from the same revised skill without `personal:mario` as the negative control.
+   B-no-flag from the same revised skill without `personal:<name>` as the negative control.
 3. Record prompt, skill path and hash, profile flag, assumptions, render command, and QA command
    for every variant. Assign blind specimen labels; reveal identity only after scoring.
 4. Run the deterministic checks on fixture specimens: structural distinctness of the set,

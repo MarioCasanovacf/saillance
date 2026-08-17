@@ -40,9 +40,11 @@ The repository has three layers:
 - delivery as a single self-contained HTML file that opens anywhere
 
 Palette, typography, density, materiality, semantic chart color, and the final publishability
-verdict remain Justesse's jurisdiction; on conflict, Justesse prevails. Mario Casanova's personal
-system is defined in Justesse and activates only with the exact flag `personal:mario`; without it,
-the skill remains brand-neutral.
+verdict remain Justesse's jurisdiction; on conflict, Justesse prevails. The profile mechanism is
+Justesse's too: this repository ships no profile, and the exact flag `personal:<name>` opens a
+ten-field declaration rather than granting a visual system. Without the flag the skill is
+brand-neutral, and no declared profile is stored here — a declaration belongs to its owner, not to
+a public tree.
 
 ## Use it from any agent
 
@@ -74,7 +76,7 @@ mandates, the ethos written into the contract itself, the verified bibliography,
 familiar form, the restrictive interaction criterion, explicit profile activation, deference to
 Justesse, the structural-signature checker (cosmetic collapse fails, minimal channels are
 demanded), that the planted phenomena are actually in the fixture numbers, the frozen real
-dataset's hash, and the complete upstream MIT license chain.
+dataset's hash, and the upstream license chain in both of its licenses.
 
 They also verify the two golden specimens as output rather than as prose: that the passing
 specimen parses, references no external resource, and needs no build step; that its embedded
@@ -102,9 +104,36 @@ contrast, and the failing one is a structurally valid set that is blind anyway. 
 from the question; read these only as evidence that the contract is executable and that the gates
 bite.
 
+## Measure the render, not the claim
+
+A structural signature and the file it describes are produced by the same party at the same time,
+so a signature checked only against itself proves the producer was consistent — not that the view
+shows what it says. A view can declare one mark per row and draw five over sixteen, or declare a
+variable on `x` and put every mark in one column, and still be internally impeccable.
+
+So the check runs in the other direction. [`harness/inspect_render.mjs`](harness/inspect_render.mjs)
+opens a deliverable in a real browser and emits a measured inventory of every mark and label;
+[`harness/render_check.py`](harness/render_check.py) — standard library, no browser — checks the
+declarations against it:
+
+```bash
+node harness/inspect_render.mjs harness/specimens/passing-account-homogeneity.html --viewport 1440 \
+  > harness/specimens/passing-account-homogeneity.render.ndjson
+python3 harness/render_check.py harness/specimens/passing-account-homogeneity.html \
+  harness/specimens/passing-account-homogeneity.render.ndjson
+```
+
+Measuring needs a browser, which is the runner's business and never a dependency of this
+repository; checking does not. The inventories are frozen beside the specimens, so the test suite
+verifies the checker against real measurements — including six mutations that must make it fail —
+without launching anything. The instrument names what it cannot see: `facet`, `color`, and `size`
+channels, and any variable derived rather than shipped, are reported as unchecked rather than
+counted as verified. Two label collisions in the passing specimen were found this way and repaired
+as geometry.
+
 ## Evolve taste through evidence
 
-Use [`harness/rubric.md`](harness/rubric.md) to score blind specimens. Deterministic gates run
+Use [`harness/rubric.md`](harness/rubric.md) to score blind specimens, and record what each round proved and failed to prove in [`harness/calibration-log.md`](harness/calibration-log.md) — including the conditions that would falsify the mechanism, written down before the next round rather than after it. Deterministic gates run
 only against the synthetic fixture, where a known-correct answer exists; the real dataset is
 scored only by the blind rubric, and a candidate that shines on the fixture but deflates on real
 data is treated as overfitting, not progress. Keep a no-flag negative control in every round.
@@ -130,15 +159,21 @@ judgment is the blind rubric's and the adjudicator's, and the adjudicator is nev
 Optimizing against the screen is learning to pass your own exam; no rule is promoted on lexical
 agreement alone.
 
-Automated scoring is evidence, not authorship. Mario's judgment that he would present the result
-as his own analysis remains the final calibration input.
+Automated scoring is evidence, not authorship. The operator's judgment that they would present the
+result as their own analysis remains the final calibration input, and it is a different question
+from whether the result is good.
 
 ## Provenance and license
 
 This work declares [MarioCasanovacf/justesse](https://github.com/MarioCasanovacf/justesse) as its
-upstream at commit `fe2401de826280162d957beaf5d8ab141eba8309`. Justesse in turn declares
+upstream at commit `17ae0ce62b828c125150254a72bc7b0334df9b45`. Justesse in turn declares
 [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) at commit
-`b17742737e796305d829b3ad39eda3add0d79060`. The complete MIT chain is preserved at
-[`skill/saillance/LICENSE.upstream`](skill/saillance/LICENSE.upstream). The frozen real dataset is
+`b17742737e796305d829b3ad39eda3add0d79060` and pbakaus/impeccable at
+`c8f476b330395031bc8f7a7aee8d848bc85c81e4`, the second of them under Apache-2.0 rather than MIT.
+Both travel with this repository: the MIT chain at
+[`skill/saillance/LICENSE.upstream`](skill/saillance/LICENSE.upstream) and the Apache-2.0 text in
+full at
+[`skill/saillance/LICENSE.upstream-impeccable`](skill/saillance/LICENSE.upstream-impeccable),
+because a chain that keeps only its convenient halves is not a chain. The frozen real dataset is
 free data from the World Bank via [gapminder.org](https://www.gapminder.org), CC-BY 4.0, taken
 from the `jennybc/gapminder` excerpt. This repository is distributed under the MIT License.

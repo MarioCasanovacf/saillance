@@ -29,6 +29,12 @@ view — say so on the figure.
   the file was built.
 - Checks that could not run, stated instead of claimed.
 
+Mark the data so the file can be measured rather than described. Each alternative sits in an
+element carrying `data-alt` with its signature's `alternative_id`, and every data mark carries
+`data-mark` naming the observation it draws; axes, gridlines, reference lines, and labels carry no
+`data-mark` because they are apparatus. See [render-verification.md](render-verification.md) for
+what an instrument does with those marks and for what it must report as unmeasured.
+
 Mark the analytical apparatus so a blind-reading packet can be built mechanically: signature
 blocks carry `class="structural-signature"`, per-view declarations `class="declares"`, the discard
 record `class="discard-record"`, and the ordering rationale `class="ordering-rationale"`. Keep

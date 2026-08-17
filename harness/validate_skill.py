@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 import blind_reader
+import render_check
 import serenissima_adapter
 import signature
 
@@ -67,9 +68,15 @@ check("hierarchy stated as in the source", "position along a common scale" in en
 check("shared third rank preserved", "length, direction, and angle (one shared rank)" in encoding)
 check("knowing break allowed", "Breaking the hierarchy is allowed as a knowing act" in encoding)
 check("order by magnitude", "never alphabetically" in encoding)
-check("direct annotation over legend", "direct annotation to a legend" in encoding)
-for rejected in ("Decorative gradients", "3D without a third variable", "Donut", "Truncated axes", "Dual y-axes", "Rainbow ramps"):
-    check(f"rejects {rejected.casefold()}", rejected in encoding)
+check("shared scales structural", "Keep scales shared across views that will be compared" in encoding)
+for rejected in ("Truncated axes", "Dual y-axes", "Rainbow ramps"):
+    check(f"rejects {rejected.casefold()} on structural grounds", rejected in encoding)
+check("structural reasons given", "Structural reason" in encoding and "the mark length stops standing for the quantity" in encoding)
+for deferred in ("Decorative gradients", "3D without a third variable", "donut", "gauges", "radar"):
+    check(f"defers {deferred.casefold()} to Justesse", deferred in encoding)
+check("surface rejections handed over, not restated", "rejected in Justesse's data-visualization reference" in encoding)
+check("composition discipline deferred", "legislated in Justesse's data-visualization reference and applied from there, not restated here" in encoding)
+check("evidence on the figure kept as structure", "an uncheckable view is not evidence" in encoding)
 check("color deferred to Justesse", "Do not redefine them here" in encoding)
 
 # --- Alternatives procedure -------------------------------------------------
@@ -144,12 +151,22 @@ check("all alternatives rendered", "none is described in the abstract" in delive
 boundary = texts["justesse-boundary.md"]
 check("Justesse keeps visual judgment", "Justesse keeps visual judgment" in boundary)
 check("no double legislation", "does not re-legislate" in boundary)
-check("encoding jurisdiction", "choice of encoding as a function of the analytical question" in boundary)
+check("encoding jurisdiction", "Whether the encoding corresponds to the structure of the data" in boundary)
+check("border redrawn against upstream data-viz", "Upstream now carries a data-visualization reference of its own" in boundary)
+check("one rule one owner", "One rule may not sit in both" in boundary and "A rule restated in both trees will drift" in boundary)
+check("catalogue is upstream's", "the default form per analytical job" in boundary)
 check("precedence clause", "on conflict, Justesse prevails" in boundary)
-check("profile defined in Justesse", "profile is defined in Justesse, not here" in boundary)
+check("profile mechanism defined in Justesse", "mechanism is defined in Justesse, not here" in boundary)
+check("no bundled profile", "neither repository ships a profile" in boundary)
+check("declaration precedes application", "grants no visual system" in boundary and "ten-field declaration" in boundary)
+check("incomplete declaration blocks", "blocked task, not a license to improvise" in boundary)
+check("declaration is not stored here", "belongs to its owner, not to a public tree" in boundary)
 check("exact flag only", "exact flag is explicit" in boundary and "never infer" in boundary.casefold())
 check("no-flag neutrality", "remain brand-neutral" in boundary)
 check("negative control", "no-flag negative control" in boundary)
+check("contract ships no profile", CONTRACT["activation"]["ships_bundled_profile"] is False and CONTRACT["activation"]["declaration_required"] is True)
+check("contract flag is generic", CONTRACT["activation"]["flag"] == "personal:<name>")
+check("human gate is a role, not a person", "operator" in CONTRACT["human_gate"] and "Not: is it good" in CONTRACT["human_gate"])
 
 # --- Calibration asymmetry --------------------------------------------------
 calibration = texts["calibration.md"]
@@ -164,9 +181,13 @@ check("no specimen leakage", "Do not copy specimen-specific values into the skil
 
 # --- Provenance -------------------------------------------------------------
 provenance = texts["upstream-provenance.md"]
-check("justesse pinned", "https://github.com/MarioCasanovacf/justesse" in provenance and "fe2401de826280162d957beaf5d8ab141eba8309" in provenance)
+check("justesse pinned", "https://github.com/MarioCasanovacf/justesse" in provenance and "17ae0ce62b828c125150254a72bc7b0334df9b45" in provenance)
 check("taste-skill chain retained", "b17742737e796305d829b3ad39eda3add0d79060" in provenance)
+check("impeccable chain retained", "https://github.com/pbakaus/impeccable" in provenance and "c8f476b330395031bc8f7a7aee8d848bc85c81e4" in provenance)
+check("apache upstream not restated as MIT", "Apache-2.0" in provenance)
 check("license chain file", "LICENSE.upstream" in provenance)
+apache_chain = (SKILL / "LICENSE.upstream-impeccable").read_text(encoding="utf-8")
+check("apache license carried in full", "Apache License" in apache_chain and "TERMS AND CONDITIONS" in apache_chain)
 
 # --- Realworld dataset frozen ----------------------------------------------
 realworld = HARNESS / CONTRACT["realworld"]["file"]
@@ -346,6 +367,31 @@ for entry, findings_key, expected_pass in (
     check(f"specimen findings '{findings_key}' score as expected", report["passed"] is expected_pass and report["governance"] == "ok")
     check(f"specimen findings '{findings_key}' report every phenomenon", set(report["phenomena"]) == {p["phenomenon_id"] for p in FIXTURE["planted_phenomena"]})
     check(f"specimen findings '{findings_key}' mark what the data never carried", {k for k, v in report["phenomena"].items() if v == "out_of_scope"} == {p["phenomenon_id"] for p in FIXTURE["planted_phenomena"]} - scope)
+
+# --- Render verification: the declaration measured against the artifact -----
+render = texts["render-verification.md"]
+check("render: signature is a claim about a render", "A structural signature is a claim about a render" in render)
+check("render: verification runs against the file, not the claim", "Verify in the other direction" in render)
+check("render: marks are distinguishable from apparatus", "data-mark" in render and "they are apparatus" in render)
+check("render: alternatives are addressable", "data-alt" in render)
+check("render: the consumed table is named when it is ambiguous", "source_table" in render)
+check("render: channel realization is grounded in the data", "realizes the variation the data actually holds" in render)
+check("render: the unmeasured is reported, not assumed", "Report what could not be measured" in render and "unchecked" in render)
+check("render: visual quality stays upstream", "on conflict Justesse prevails" in render)
+check("render: no tool is named in the skill tree", not any(word in render.casefold() for word in ("playwright", "chrome", ".mjs", "python3")))
+check("render: routed from the delivery contract", "render-verification.md" in texts["delivery-contract.md"])
+check("render: the workflow measures after rendering", "Render everything, then measure the render" in skill_flat)
+check("render: contract carries the gate", any("checked against the rendered file" in gate for gate in CONTRACT["hard_gates"]))
+
+for expectation, entry in entries.items():
+    html_text = (SPECIMENS / entry["file"]).read_text(encoding="utf-8")
+    inventory_path = (SPECIMENS / entry["file"]).with_suffix(".render.ndjson")
+    check(f"render: {expectation} specimen ships a measured inventory", inventory_path.is_file())
+    failures, unmeasured, header = render_check.check(html_text, inventory_path.read_text(encoding="utf-8"))
+    check(f"render: {expectation} specimen survives its own render", failures == [])
+    check(f"render: {expectation} specimen measured every declared view", header["views"] == len(entry["alternatives"]))
+    check(f"render: {expectation} specimen names what it could not measure", bool(unmeasured))
+    check(f"render: {expectation} specimen marks its data", all("source_table" in s for s in render_check.signatures(html_text)))
 
 failed = [name for name, ok in checks if not ok]
 if failed:

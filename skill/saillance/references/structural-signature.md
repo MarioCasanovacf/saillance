@@ -20,6 +20,13 @@ grammar, not a summary of it: scales, coordinates, and guides sit outside it.
 but does not participate in the distinctness tuple. A free-text `transformation_note` may
 accompany `transformation` to state the concrete computation.
 
+`source_table` names the table the view was drawn from. It is required whenever the deliverable
+ships more than one table, and it is not decoration: without it a declared observation unit cannot
+be checked against the marks the view actually drew, which is the check
+[render-verification.md](render-verification.md) exists to make. It takes no part in the
+distinctness tuple either — two views of the same table can be as distinct as two views of
+different ones.
+
 ## Embedding
 
 Embed one block per alternative in the deliverable itself, as JSON the harness can parse:

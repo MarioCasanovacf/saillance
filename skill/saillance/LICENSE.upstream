@@ -1,7 +1,7 @@
 Upstream license chain for this skill.
 
 1. Justesse — https://github.com/MarioCasanovacf/justesse
-   Pinned commit: fe2401de826280162d957beaf5d8ab141eba8309
+   Pinned commit: 17ae0ce62b828c125150254a72bc7b0334df9b45
 
 MIT License
 
@@ -26,6 +26,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 2. taste-skill — https://github.com/Leonxlnx/taste-skill
+   Justesse's first upstream, retained through it.
    Pinned commit: b17742737e796305d829b3ad39eda3add0d79060
    Retained from Justesse's LICENSE.upstream.
 
@@ -50,3 +51,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+3. impeccable — https://github.com/pbakaus/impeccable
+   Justesse's second upstream, declared by it at commit
+   c8f476b330395031bc8f7a7aee8d848bc85c81e4 and licensed Apache-2.0.
+   Its full license text is preserved beside this file in LICENSE.upstream-impeccable,
+   because a chain that carries only its MIT halves is not the chain.

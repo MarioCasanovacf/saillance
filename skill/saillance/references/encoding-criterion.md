@@ -28,30 +28,48 @@ coverage. In both cases the break is chosen and stated, not inherited from a tem
 
 ## Composition discipline
 
+Two rules live here because they are structural — they decide what the reader can compare, not how
+the figure looks:
+
 - Order categories by magnitude of the effect under study, never alphabetically. Alphabetical
   order is justified only when lookup by name is the actual task.
-- Prefer direct annotation to a legend whenever the number of series permits labels beside the
-  marks. A legend is a lookup table the reader pays for on every glance.
-- Preserve units, period, sample size, source, and uncertainty on the figure itself.
-- Keep scales shared across views that will be compared, whenever the encoding permits it.
+- Keep scales shared across views that will be compared, whenever the encoding permits it. Where a
+  scale cannot be shared, say so on the figure.
+
+The rest of composition discipline is legislated in Justesse's data-visualization reference and
+applied from there, not restated here: direct annotation over a legend and when a group legend is
+still required, naming the salient observations in a point cloud, anchoring numeric labels to the
+mark they describe, one grey data encoding per chart, stable categorical order across views, and
+carrying unit, period, source, sample size, freshness, and uncertainty on the figure. This skill
+asserts one thing about that last item and asserts it as structure rather than as style: a view
+whose units, period, or sample size are absent cannot be checked, and an uncheckable view is not
+evidence whatever its polish.
 
 ## Rejection list
 
-Each rejection has a reason; none is a matter of taste.
+Two jurisdictions reject overlapping things for different reasons, and the split is worth keeping
+straight rather than blurring into one list. Justesse rejects a form because of what it does to the
+surface; this skill rejects a form because of what it does to the correspondence between the
+encoding and the structure of the data. Where both reject, they do not disagree, and on any
+conflict Justesse prevails.
 
-| Rejected | Reason |
+These three are structural, and they are this skill's to enforce:
+
+| Rejected | Structural reason |
 | --- | --- |
-| Decorative gradients on marks | Value ramps imply an order or quantity the data does not carry. |
-| 3D without a third variable | The added dimension encodes nothing and distorts position and area judgments. |
-| Donut charts | Angle judgment is weak and the hole removes the only anchor; a sorted bar or a labeled number does the job. |
-| Truncated axes without signaling | Amplifies differences the data does not support; if truncation is necessary, mark the break visibly. |
-| Dual y-axes | The intersection and relative slopes are artifacts of two arbitrary scale choices. Use two aligned panels or index both series. |
-| Rainbow ramps for continuous variables | Perceptually non-uniform: equal data steps produce unequal visual steps and spurious boundaries. |
+| Truncated axes without signaling | Amplifies differences the data does not support: the mark length stops standing for the quantity. If truncation is necessary, mark the break visibly. |
+| Dual y-axes | The intersection and the relative slopes are artifacts of two arbitrary scale choices, so the comparison the reader makes is one the data never made. Use two aligned panels or index both series. |
+| Rainbow ramps for continuous variables | Perceptually non-uniform: equal data steps produce unequal visual steps and spurious boundaries, so the channel misreports the quantity it carries. |
+
+Decorative gradients on marks, 3D without a third variable, donut charts, gauges, radar charts, and
+decorative area fills are rejected in Justesse's data-visualization reference. Apply them from
+there. Where an exotic form is proposed, this skill still asks its own question first — whether the
+structure of the data demands it — per the ornament clause in SKILL.md.
 
 ## Color
 
 Palette construction, semantic status color, single-grey discipline, and numeric alignment are
 Justesse's jurisdiction and are already legislated there. Do not redefine them here; apply
-Justesse's data-visualization rules, and under the exact `personal:mario` flag, Justesse's Mario
-semantic map. This skill decides only *which variable* color encodes and whether color is the right
+Justesse's data-visualization rules, and under the exact `personal:<name>` flag, the semantic
+values that profile's declaration fixes. This skill decides only *which variable* color encodes and whether color is the right
 channel for it.
