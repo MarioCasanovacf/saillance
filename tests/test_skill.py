@@ -264,9 +264,20 @@ class SkillModeAndProfileTests(unittest.TestCase):
             and path.name not in {"LICENSE", "LICENSE.upstream", "LICENSE.upstream-impeccable"}
             and path != Path(__file__).resolve()
         )
-        for leaked in ("personal:mario", "Mario's", "Mario marks", "Mario Casanova's"):
-            with self.subTest(leaked=leaked):
-                self.assertNotIn(leaked, corpus)
+        # Look for the shape of a leak, not for a blacklist of names. A guard that names the
+        # person it protects has published the name it was written to keep out, and it catches
+        # only that one person.
+        named_flags = set(re.findall(r"personal:([A-Za-z][\w-]*)", corpus))
+        self.assertEqual(named_flags, set(), f"a real name is bound to the flag: {named_flags}")
+        # A bundled visual system leaves fingerprints even when nobody is named: a declared
+        # palette or type stack. The skill legislates encoding; it fixes no colour and no face.
+        visual_system = "\n".join(
+            path.read_text(encoding="utf-8")
+            for path in sorted(SKILL.rglob("*.md"))
+        )
+        for fingerprint in (r"#[0-9a-fA-F]{6}\b", r"font-family", r"\brgb\(", r"\bhsl\("):
+            with self.subTest(fingerprint=fingerprint):
+                self.assertIsNone(re.search(fingerprint, visual_system))
         activation = CONTRACT["activation"]
         self.assertEqual(activation["flag"], "personal:<name>")
         self.assertFalse(activation["ships_bundled_profile"])
